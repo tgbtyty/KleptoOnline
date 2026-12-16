@@ -44,7 +44,8 @@ export type NumRef =
 /* ───────────── conditions ───────────── */
 
 export type Cond =
-  | { stat: Resource; cmp: Cmp; value: number }
+  /** `raw`: compare the real value even where Mind Shuffle would apply (e.g. when the stat is paid). */
+  | { stat: Resource; cmp: Cmp; value: number; raw?: boolean }
   | { all: Cond[] }
   | { any: Cond[] }
   | { not: Cond }
@@ -88,8 +89,8 @@ export type Op =
   | { op: 'spar'; reward: Op[] }
   /** Draw N Victory cards into your hand. */
   | { op: 'drawVictory'; n: Num }
-  /** Draw 1 Victory card, then discard any 1 Victory card you hold. */
-  | { op: 'drawDiscardVictory' }
+  /** Draw N (default 1) Victory cards, then discard any N Victory cards you hold. */
+  | { op: 'drawDiscardVictory'; n?: number }
   /** Discard one of your own items (player chooses). Skipped if you have none. */
   | { op: 'discardOwnItem'; excludeSelf?: boolean }
   /** Discard the card that is the source of this effect (activated Tarot etc.). */
@@ -147,6 +148,8 @@ export interface Mods {
   lossToGain?: boolean;
   /** Each time you gain VP during the game, gain this much extra. */
   vpGainBonus?: number;
+  /** Each time you gain VP during the game, also gain this much Wisdom. */
+  vpGainWisdom?: number;
   /** End of game: each of your items with this tag gives extra VP. */
   endGameVpPerTag?: { tag: string; vp: number };
 }
@@ -214,8 +217,8 @@ export type VictoryRule =
   | { type: 'rank'; stats: Resource[]; mode: 'highest' | 'lowest'; require: 'any' | 'all'; vp: number }
   | { type: 'noItems'; vp: number }
   | { type: 'fewestItems'; vp: number }
-  | { type: 'uniqueTags'; vp: number }
-  | { type: 'perItem'; vp: number }
+  | { type: 'uniqueTags'; vp: number; per?: number }
+  | { type: 'perItem'; vp: number; per?: number }
   | { type: 'perVictoryCard'; vp: number }
   | { type: 'pairs'; tags: [string, string]; vp: number }
   | { type: 'tagBonusIf'; cond: VCond; tag: string; vp: number }

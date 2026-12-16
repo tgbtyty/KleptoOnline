@@ -57,8 +57,8 @@ export function victoryValue(s: GameState, p: PlayerState, def: VictoryDef, uid:
     }
     case 'noItems': return p.items.length === 0 ? r.vp : 0;
     case 'fewestItems': return p.items.length <= Math.min(...s.players.map((q) => q.items.length)) ? r.vp : 0;
-    case 'uniqueTags': return new Set(items(p).flatMap((d) => d.tags)).size * r.vp;
-    case 'perItem': return p.items.length * r.vp;
+    case 'uniqueTags': return Math.floor(new Set(items(p).flatMap((d) => d.tags)).size / (r.per ?? 1)) * r.vp;
+    case 'perItem': return Math.floor(p.items.length / (r.per ?? 1)) * r.vp;
     case 'perVictoryCard': return p.victory.length * r.vp;
     case 'pairs': return pairCount(p, r.tags[0], r.tags[1]) * r.vp;
     case 'tagBonusIf': return vcond(p, r.cond) ? tagCount(p, r.tag) * r.vp : 0;

@@ -72,8 +72,11 @@ export function useFmt() {
     for (const [k, v] of Object.entries(params ?? {})) out[k] = val(k, v, params ?? {});
     return tidy(t(key, out));
   };
-  /** Like fmt, but returns nodes: card names bold, player names in their colour. */
-  const rich = (key: string, params?: Record<string, string | number>): ReactNode => {
+  /**
+   * Like fmt, but returns nodes: card names bold, player names in their colour.
+   * `card` can render card names specially (e.g. with a hover preview).
+   */
+  const rich = (key: string, params?: Record<string, string | number>, card?: (uid: string, text: string, key: number) => ReactNode): ReactNode => {
     const ps = params ?? {};
     const marks: Record<string, string> = {};
     for (const k of Object.keys(ps)) marks[k] = `@@${k}@@`;
@@ -88,7 +91,7 @@ export function useFmt() {
       const v = ps[part];
       const text = val(part, v, ps);
       prevEndsPunct = /[!?.！？。]$/.test(text);
-      if (typeof v === 'string' && v.startsWith('c:')) return <b key={i} className="log-card">{text}</b>;
+      if (typeof v === 'string' && v.startsWith('c:')) return card ? card(v.slice(2), text, i) : <b key={i} className="log-card">{text}</b>;
       if (typeof v === 'string' && v.startsWith('p:')) {
         const color = view?.players.find((p) => p.id === v.slice(2))?.color;
         return <b key={i} style={{ color }}>{text}</b>;

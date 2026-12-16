@@ -13,7 +13,7 @@ Each ruling names the place to change it if you want a different reading.
 
 | # | Ruling | Status |
 |---|--------|--------|
-| 1.1 | Each player starts with 15 Fish, 0 Bravery, 0 Wisdom and 0 Victory Points (VP). The starting Fish can be changed in the lobby's *Game options*. | Spec |
+| 1.1 | Each player starts with 25 Fish (changed from 15 on 2026-12-16), 0 Bravery, 0 Wisdom and 0 Victory Points (VP). The starting Fish can be changed in the lobby's *Game options*. | Spec |
 | 1.2 | Setup: each player draws 3 Victory cards and keeps 2. The 3rd goes back into the Victory deck, which is shuffled once everyone has chosen. | Spec |
 | 1.3 | Each round, every player draws their own card from the shared main deck and chooses one of its two options. Everyone chooses at the same time. | Spec |
 | 1.4 | A card is resolved as soon as its player chooses, including any dice and decisions. The next round starts when every player has chosen, finished resolving and is not on **Hold**. The host can set the short pause between rounds. | Default |
@@ -57,7 +57,7 @@ Each ruling names the place to change it if you want a different reading.
 | 3.12 | Dice items affect every roll you make, including Spar, Wheel of Fortune and end-game Ultimate Gambler. | Designer decided |
 | 3.13 | **Fishy Spear:** Grog battles are won automatically and no dice are rolled. **Fishing Grod:** +3 Fish whenever you battle a Grog card. | Spec |
 | 3.14 | **Grog cards** are the ones with "Grog" in the title: Fight the Grogs, Grog Battle, Beat up some Grogs, and Grog Diplomacy/Reasoning/Bartering/Conversation/Hearing. | Default |
-| 3.15 | **Space Stock** triggers on each individual die of 4+, so each Space Stock you own pays out. **Stock Ticker** adds +2 Fish to every Space Stock payout. | Default |
+| 3.15 | **Space Stock** triggers on each individual die of 4+, so each Space Stock you own pays out. **Stock Ticker** adds +2 Fish to every Space Stock payout. Stock Ticker also has the "Stock" tag (2026-12-16). | Default |
 
 ## 4. Activated cards (Tarot, Takoyaki)
 
@@ -135,13 +135,32 @@ Each ruling names the place to change it if you want a different reading.
 - The third "Grog 'Diplomacy'" card (`grog_diplomacy_fish`) has the same effect as Grog "Reasoning" but keeps its printed title. Rename it in `src/cards/locales/*.json` if that's a typo.
 - Several OR titles say "Mitt" (Cuppa Tea, the books). These are kept as printed.
 
+## 9. Balance pass and new cards (2026-12-16)
+
+The designer changed these numbers and cards after the DEC 2026 print. The printed-card scans (🖼) still show the old values. The data audit in `tests/cards.test.ts` (`SINCE_PRINT`) lists every deviation from the print.
+
+| # | Ruling | Status |
+|---|--------|--------|
+| 9.1 | Victory cards: Collector 2 VP per 3 unique tags (full sets only). Brave Warrior 2 per Daring item. Fisher King 50 VP at 100+ Fish. Goose 35. Greatest Hero 50 VP at 200+ Bravery. Villain 50. Smooth Brain 45. Hoarder 3 per 2 items. Legendary 15 per Mythical. The Journey, Burning Ambition and Absolute Zero 7 per pair. Lord of the Mysteries +8. Tunnel Vision 150+ Bravery, +4. Meditation 50+ Wisdom. Successful Investing 120+ Fish. Victorious Victories 5 each. Overlord 500. "100+", "200+" and similar thresholds are inclusive. | Designer decided |
+| 9.2 | Tarot: The Empress draws 2 Victory cards, then discards any 2. The Emperor gives 10 VP. Temperance gives 3 Fish per item, still max 50. The Sun costs 13, The Moon 5, The Magician 15. | Designer decided |
+| 9.3 | Judgement: Event cards don't count toward the 5 most recent discards. Battles and items do. | Designer decided |
+| 9.4 | The Lovers (rework): choose another player; you both end up with the average of your Fish. If the total is odd, the player who used the card gets the extra Fish. | Designer decided / odd-Fish rounding is a default |
+| 9.5 | Ascension Blade (rework): whenever you gain VP during the game, also gain 3 Wisdom (once per gain, whatever its size). | Designer decided |
+| 9.6 | Explorer Collar (rework): buying an Adventure item gives 2 VP. Peaceful Collar gives 4 Wisdom. Takoyaki has the Hot tag. | Designer decided |
+| 9.7 | New event **Curiosity**: discard all your Victory cards, then draw that many. You draw first and discard after, so a reshuffle can't give the same cards back. OR: +4 Fish. One copy. | Designer decided / order is a default |
+| 9.8 | New event **Meow's Mindblower**: with at least 10 Wisdom or 10 Bravery, lose 10 of one (you choose if both qualify), then +20 Fish. Otherwise nothing happens. Mind Shuffle does *not* let you choose to lose Bravery you don't have. A Viking Helmet turns the loss into a gain, as usual. OR: +1 Bravery, +1 Wisdom. One copy. | Designer decided / Mind Shuffle is a default |
+| 9.9 | New event **Calico Elephant Gift Exchange**: you pick an item X from another player B. B then picks an item Y from any player except themselves (you included). X and Y swap: B gets Y, its owner gets X. If either item changes hands before the swap, nothing happens. If nobody else has items, nothing happens. OR: +5 Fish, -1 Bravery. One copy. | Designer decided / details are defaults |
+| 9.10 | Items show running totals ("Total so far") while you own them: the resources they produced, the Fish they saved (Discount Ticket, Sailor Collar) and how often they triggered. Totals stay with the item through trades and are reset when it is discarded. | Designer decided |
+
 ## Open questions for the designer
 
 These have a default in place, but you may want a different answer:
 
-1. Should "Draw and Discard a Victory Card" let you keep the drawn card? Currently yes: you draw 1, then discard any 1, which may be an old one.
+1. (Also applies to The Empress's 2-and-2.) Should "Draw and Discard a Victory Card" let you keep the drawn card? Currently yes: you draw 1, then discard any 1, which may be an old one.
 2. Should Accessories be limited, like Weapon and Armor? Currently unlimited.
 3. Should the Spar reward also go to the *defender* if they win? Currently yes: whoever wins gets it.
 4. Are Battlefield cards that "Discard an item" on 2+ too punishing? It is rolled as printed.
 5. When someone challenges *you* to a Spar, your die is rolled automatically; you get no "Roll!" prompt. Your Mythical Staff setting and a Takoyaki you already used still apply. Should the defender get their own prompt, so they can react with Takoyaki? That would pause the challenger until the defender clicks.
 6. The round counter keeps counting through pass 2 (e.g. "Pass 2/2 · Round 83"). Should it restart at 1 each pass?
+7. The three new events have one copy each. Should there be more?
+8. Gift Exchange: should the starting player be allowed to pick one of their *own* items first? Currently it must be another player's.

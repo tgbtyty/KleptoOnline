@@ -31,7 +31,7 @@ export function playBotGame(seed: number, n: number): GameState {
 describe('cards', () => {
   it('validate', () => {
     expect(validateCards()).toEqual([]);
-    expect(buildMainDeck().length).toBe(162);
+    expect(buildMainDeck().length).toBe(165);
     expect(buildVictoryDeck().length).toBe(51);
   });
 });
@@ -45,7 +45,7 @@ describe('bot simulations', () => {
         expect(s.final!.length).toBe(n);
         // card conservation: every main-deck card is somewhere
         const main = s.deck.length + s.discard.length + s.players.reduce((k, p) => k + p.items.length, 0);
-        expect(main).toBe(162);
+        expect(main).toBe(165);
         const vic = s.victoryDeck.length + s.victoryDiscard.length + s.players.reduce((k, p) => k + p.victory.length, 0);
         expect(vic).toBe(51);
         for (const p of s.players) for (const r of ['fish', 'bravery', 'wisdom', 'vp'] as const) expect(p[r]).toBeGreaterThanOrEqual(0);

@@ -37,18 +37,34 @@ function parseGains(text: string): Op[] {
 
 /* ═════════════════════════ 1. data audit ═════════════════════════ */
 
+/**
+ * Designer changes made after the DEC 2026 print (2026-12-16 balance pass).
+ * The audit expects these values instead of the printed ones. Cards added
+ * after the print have no `prints` and are not audited against it.
+ */
+const SINCE_PRINT = {
+  cost: { the_magician: 15, the_moon: 5, the_sun: 13 } as Record<string, number>,
+  addedTags: { stock_ticker: ['Stock'], takoyaki: ['Hot'] } as Record<string, string[]>,
+  victoryVp: {
+    brave_warrior: 2, fisher_king: 50, goose: 35, the_greatest_hero: 50, villain: 50, smooth_brain: 45, hoarder: 3,
+    legendary: 15, the_journey: 7, burning_ambition: 7, absolute_zero: 7, lord_of_the_mysteries: 8, tunnel_vision: 4,
+    victorious_victories: 5, overlord: 500,
+  } as Record<string, number>,
+};
+
 describe('data audit vs printed cards', () => {
   it('every printed card is used exactly once, and counts match prints', () => {
     const used = ALL_CARDS.flatMap((c) => c.prints ?? []);
     expect(new Set(used).size).toBe(used.length);
     expect([...used].sort()).toEqual(PRINTED.map((c) => c.id).sort());
-    for (const c of ALL_CARDS) expect(c.prints?.length, c.id).toBe(c.count);
-    expect(ALL_CARDS.length).toBe(161);
+    for (const c of ALL_CARDS) if (c.prints) expect(c.prints.length, c.id).toBe(c.count);
+    expect(ALL_CARDS.length).toBe(164);
+    expect(ALL_CARDS.filter((c) => !c.prints).map((c) => c.id).sort()).toEqual(['calico_elephant_gift_exchange', 'curiosity', 'meows_mindblower']);
   });
 
   const kindOf: Record<string, CardDef['kind']> = { 'Victory!': 'victory', 'Item!': 'item', 'Battle!': 'battle', 'Event!': 'event' };
 
-  for (const def of ALL_CARDS) {
+  for (const def of ALL_CARDS.filter((c) => c.prints)) {
     it(`${def.id} matches print`, () => {
       for (const pid of def.prints!) {
         const pc = printed(pid);
@@ -57,10 +73,10 @@ describe('data audit vs printed cards', () => {
         expect(pc.text, pid).toBe(printed(def.prints![0]).text);
         expect(pc.or_text, pid).toBe(printed(def.prints![0]).or_text);
         if (def.kind === 'item') {
-          expect(def.cost, pid).toBe(pc.cost);
+          expect(def.cost, pid).toBe(SINCE_PRINT.cost[def.id] ?? pc.cost);
           expect(def.costUnit === 'vp', pid).toBe(def.id === 'the_devil');
           expect(def.slot ?? null, pid).toBe(pc.slot ?? (def.slot === 'Tarot' ? 'Tarot' : null));
-          const tags = pc.tags.map((t) => (def.id === 'the_sun' && t === 'Hold' ? 'Hot' : t)); // ruling 4.13
+          const tags = [...pc.tags.map((t) => (def.id === 'the_sun' && t === 'Hold' ? 'Hot' : t)), ...(SINCE_PRINT.addedTags[def.id] ?? [])]; // ruling 4.13
           expect([...def.tags].sort(), pid).toEqual([...tags].sort());
           const size = /\b(Small|Medium|Large)$/.exec(pc.name)?.[1];
           expect(def.size, pid).toBe(size);
@@ -91,7 +107,7 @@ describe('data audit vs printed cards', () => {
       const m = /\[(\d+)\]/.exec(pc.text);
       const r = def.rule as { vp?: number; vpPerTag?: number };
       const vp = r.vp ?? r.vpPerTag;
-      if (m) expect(vp, def.id).toBe(Number(m[1]));
+      if (m) expect(vp, def.id).toBe(SINCE_PRINT.victoryVp[def.id] ?? Number(m[1]));
       else expect(vp, def.id).toBeUndefined();
     }
   });
@@ -150,7 +166,8 @@ function roll(s: GameState, id: string): GameState {
 
 /** A game in the Drawing phase, round 1, every player with no Victory cards and no items. */
 function newGame(n = 2, opts: Partial<GameOptions> = {}): GameState {
-  let s = createGame(IDS.slice(0, n).map((id) => ({ id, name: id.toUpperCase(), isBot: false })), 1234, opts);
+  // Scenario tests were written for 15 starting Fish (the default is now 25).
+  let s = createGame(IDS.slice(0, n).map((id) => ({ id, name: id.toUpperCase(), isBot: false })), 1234, { startingFish: 15, ...opts });
   for (const id of IDS.slice(0, n)) {
     const d = dec(s, id) as Extract<Decision, { type: 'chooseVictory' }>;
     s = answer(s, id, d.options.slice(0, 2));
@@ -295,7 +312,7 @@ describe('items: buying, slots and prices', () => {
     const s = newGame();
     give(s, 'a', 'discount_ticket');
     expect(paymentOptions(s, 'a', take(s, 'calm_medium'))).toEqual([{ kind: 'fish', amount: 4 }]); // 7 -> 4
-    expect(paymentOptions(s, 'a', take(s, 'the_magician'))).toEqual([{ kind: 'fish', amount: 7 }]); // 13 -> 7
+    expect(paymentOptions(s, 'a', take(s, 'the_magician'))).toEqual([{ kind: 'fish', amount: 8 }]); // 15 -> 8
     expect(paymentOptions(s, 'a', take(s, 'hero_blade'))).toEqual([{ kind: 'fish', amount: 10 }]);
     expect(paymentOptions(s, 'a', take(s, 'the_devil'))).toEqual([]); // VP price is not halved (and a has 0 VP)
   });
@@ -406,8 +423,8 @@ describe('items: buying, slots and prices', () => {
 
 describe('items: "when you buy" collars', () => {
   const cases: [string, string, Partial<ReturnType<typeof stats>>][] = [
-    ['explorer_collar', 'cowboy_hat', { bravery: 4 }],
-    ['peaceful_collar', 'calm_small', { wisdom: 3 }],
+    ['explorer_collar', 'cowboy_hat', { vp: 2 }],
+    ['peaceful_collar', 'calm_small', { wisdom: 4 }],
     ['molten_collar', 'peashooter', { vp: 4 }],
     ['frigid_collar', 'mittens', { vp: 4 }],
   ];
@@ -441,20 +458,23 @@ describe('items: "when you buy" collars', () => {
     expect(P(s, 'a').items.map(def)).toEqual(['viking_helmet']);
   });
 
-  it('Explorer Collar + Towel on purchase: both apply; Ascension Blade makes Towel +4', () => {
+  it('Explorer Collar + Towel on purchase: both apply; Ascension Blade gives 3 Wisdom per VP gain', () => {
     let s = newGame();
-    give(s, 'a', 'explorer_collar', 'ascension_blade');
+    const [collar, blade] = give(s, 'a', 'explorer_collar', 'ascension_blade');
     draw(s, 'a', 'towel');
     s = pick(s, 'a');
-    expect(stats(s, 'a')).toMatchObject({ bravery: 4, vp: 4 });
+    expect(stats(s, 'a')).toMatchObject({ bravery: 0, vp: 3 + 2, wisdom: 3 + 3 });
+    // running totals shown on the cards
+    expect(s.stats[collar]).toMatchObject({ vp: 2, triggers: 1 });
+    expect(s.stats[blade]).toMatchObject({ wisdom: 6, triggers: 2 });
   });
 
-  it('Molten Collar + Ascension Blade: 4 -> 5 VP', () => {
+  it('Molten Collar + Ascension Blade: 4 VP and 3 Wisdom', () => {
     let s = newGame();
     give(s, 'a', 'molten_collar', 'ascension_blade');
     draw(s, 'a', 'burning_ember');
     s = pick(s, 'a');
-    expect(P(s, 'a').vp).toBe(5);
+    expect(stats(s, 'a')).toMatchObject({ vp: 4, wisdom: 3 });
   });
 
   it('Exotic Collar: +2 VP per Exotic item at the end (itself included); books / aquatic flat VP', () => {
@@ -557,14 +577,14 @@ describe('items: battle triggers', () => {
     expect(stats(t, 'a')).toMatchObject({ vp: 0, fish: 15, bravery: 1 });
   });
 
-  it('Hero Blade + Ascension Blade: +3 VP per win', () => {
+  it('Hero Blade + Ascension Blade: +2 VP and +3 Wisdom per win', () => {
     let s = newGame();
     give(s, 'a', 'hero_blade', 'the_tower', 'ascension_blade');
     draw(s, 'a', 'fight_the_grogs');
     s = pick(s, 'a');
     queueDice(5);
     s = roll(s, 'a');
-    expect(P(s, 'a').vp).toBe(3);
+    expect(stats(s, 'a')).toMatchObject({ vp: 2, wisdom: 3 });
   });
 
   it('Ritual Dagger: +6 VP and discard an item (your choice) when you win', () => {
@@ -804,19 +824,22 @@ describe('Tarot activations', () => {
   it('The Hermit: double Fish', () => {
     expect(P(use(newGame(), 'the_hermit'), 'a').fish).toBe(30);
   });
-  it('The Emperor: +5 VP (+1 with Ascension Blade)', () => {
-    expect(P(use(newGame(), 'the_emperor'), 'a').vp).toBe(5);
+  it('The Emperor: +10 VP (+3 Wisdom with Ascension Blade)', () => {
+    expect(P(use(newGame(), 'the_emperor'), 'a').vp).toBe(10);
     const s0 = newGame();
     give(s0, 'a', 'ascension_blade');
-    expect(P(use(s0, 'the_emperor'), 'a').vp).toBe(6);
+    expect(stats(use(s0, 'the_emperor'), 'a')).toMatchObject({ vp: 10, wisdom: 3 });
   });
-  it('The Empress: draw a Victory card, then discard any one', () => {
+  it('The Empress: draw 2 Victory cards, then discard any 2', () => {
     const s0 = newGame();
     const old = giveVictory(s0, 'a', 'coward');
-    stackVictory(s0, 'goose');
+    stackVictory(s0, 'goose', 'sage');
     let s = use(s0, 'the_empress');
-    expect(dec(s, 'a')).toMatchObject({ type: 'chooseVictory', reason: 'discard', count: 1 });
-    s = answer(s, 'a', [old]);
+    const d = dec(s, 'a') as Extract<Decision, { type: 'chooseVictory' }>;
+    expect(d).toMatchObject({ type: 'chooseVictory', reason: 'discard', count: 2 });
+    expect(d.options.map(def).sort()).toEqual(['coward', 'goose', 'sage']);
+    expect(actErr(s, 'a', { type: 'answer', value: [old] })).toBe('err.badAnswer');
+    s = answer(s, 'a', [old, d.options.find((u) => def(u) === 'sage')]);
     expect(P(s, 'a').victory.map(def)).toEqual(['goose']);
   });
   it('The Chariot: sets up a free item', () => {
@@ -887,10 +910,10 @@ describe('Tarot activations', () => {
     const s = newGame();
     for (const id of ['the_hanged_man', 'the_tower', 'the_fool', 'the_devil']) expect(canActivate(s, 'a', give1(s, 'a', id)), id).toBe(false);
   });
-  it('Temperance: 2 Fish per item held after discarding it (max 50)', () => {
+  it('Temperance: 3 Fish per item held after discarding it (max 50)', () => {
     const s0 = newGame();
     give(s0, 'a', 'beanie', 'mittens', 'lasso');
-    expect(P(use(s0, 'temperance'), 'a').fish).toBe(21);
+    expect(P(use(s0, 'temperance'), 'a').fish).toBe(24);
     const s1 = newGame();
     for (let i = 0; i < 30; i++) P(s1, 'a').items.push(`beanie#${i + 1}`);
     expect(P(use(s1, 'temperance'), 'a').fish).toBe(65);
@@ -935,12 +958,21 @@ describe('Tarot activations', () => {
     s = answer(s, 'a', 'b');
     expect(P(s, 'a').bravery).toBe(18);
   });
+  it('Judgement: Event cards are not counted among the 5 most recent discards', () => {
+    const s0 = newGame();
+    const j = give1(s0, 'a', 'judgement');
+    const large = take(s0, 'calm_large');
+    s0.discard = [large, ...['verbal_spar', 'verbal_spar', 'spar_fish', 'spar_fish', 'kingmaker', 'epiphany'].map((id) => take(s0, id))];
+    expect(canActivate(s0, 'a', j)).toBe(true); // 7th most recent card, but 5th not counting Events
+    const s = use(s0, 'judgement');
+    expect(dec(s, 'a')).toEqual({ type: 'chooseDiscardPile', options: [large] });
+  });
   it('Judgement: take an item among the 5 most recent discards (not itself); not a purchase', () => {
     const s0 = newGame();
     give(s0, 'a', 'peaceful_collar');
     const j = give1(s0, 'a', 'judgement');
-    s0.discard = [take(s0, 'calm_large'), ...['verbal_spar', 'verbal_spar', 'spar_fish', 'spar_fish', 'kingmaker'].map((id) => take(s0, id))];
-    expect(canActivate(s0, 'a', j)).toBe(false); // the item is 6th most recent
+    s0.discard = [take(s0, 'calm_large'), ...['verbal_spar', 'verbal_spar', 'spar_fish', 'spar_fish', 'fight_the_grogs', 'kingmaker'].map((id) => take(s0, id))];
+    expect(canActivate(s0, 'a', j)).toBe(false); // the item is 6th most recent (Kingmaker doesn't count)
     const mitt = take(s0, 'mittens');
     s0.discard.splice(2, 0, mitt); // now 5th most recent
     expect(canActivate(s0, 'a', j)).toBe(true);
@@ -951,24 +983,18 @@ describe('Tarot activations', () => {
     expect(P(s, 'a').wisdom).toBe(0); // Peaceful Collar: not a purchase
     expect(s.discard).not.toContain(mitt);
   });
-  it('The Lovers: distribute 30 bank Fish, at least 5 each', () => {
-    let s = use(newGame(3), 'the_lovers');
-    expect(dec(s, 'a')).toMatchObject({ type: 'distributeFish', total: 30, min: 5 });
-    expect(actErr(s, 'a', { type: 'answer', value: { a: 25, b: 5, c: 0 } })).toBe('err.badDistribution');
-    expect(actErr(s, 'a', { type: 'answer', value: { a: 21, b: 5, c: 5 } })).toBe('err.badDistribution');
-    expect(actErr(s, 'a', { type: 'answer', value: { a: 'x', b: 5, c: 25 } })).toBe('err.badDistribution');
-    expect(actErr(s, 'a', { type: 'answer', value: 'garbage' })).toBe('err.badDistribution');
-    s = answer(s, 'a', { a: 20, b: 5, c: 5 });
-    expect([P(s, 'a').fish, P(s, 'b').fish, P(s, 'c').fish]).toEqual([35, 20, 20]);
-  });
-  it('The Lovers with 8 players: the minimum drops so a valid split exists', () => {
-    let s = use(newGame(8), 'the_lovers');
-    const d = dec(s, 'a') as Extract<Decision, { type: 'distributeFish' }>;
-    expect(d.min * 8).toBeLessThanOrEqual(30);
-    const split = Object.fromEntries(IDS.map((id) => [id, d.min]));
-    split.a += 30 - d.min * 8;
-    s = answer(s, 'a', split);
-    expect(idle(s, 'a')).toBe(true);
+  it('The Lovers: you and a chosen player both get the average of your Fish (odd Fish to you)', () => {
+    const s0 = newGame(3);
+    set(s0, 'a', { fish: 4 });
+    set(s0, 'c', { fish: 31 });
+    let s = use(s0, 'the_lovers');
+    expect(dec(s, 'a')).toMatchObject({ type: 'chooseOpponent', options: ['b', 'c'] });
+    s = answer(s, 'a', 'c');
+    expect([P(s, 'a').fish, P(s, 'b').fish, P(s, 'c').fish]).toEqual([18, 15, 17]);
+    // it can lower your Fish too
+    set(s0, 'a', { fish: 40 });
+    s = answer(use(s0, 'the_lovers'), 'a', 'b');
+    expect([P(s, 'a').fish, P(s, 'b').fish]).toEqual([28, 27]);
   });
 });
 
@@ -1042,7 +1068,7 @@ describe('Events', () => {
     s = answer(s, 'a', 'c');
     expect([P(s, 'a').vp, P(s, 'b').vp, P(s, 'c').vp]).toEqual([6, 0, 3]);
     s = ev('kingmaker', { wisdom: 19 }, 2, (t) => give(t, 'b', 'ascension_blade'));
-    expect([P(s, 'a').vp, P(s, 'b').vp]).toEqual([6, 4]);
+    expect([P(s, 'a').vp, P(s, 'b').vp, P(s, 'b').wisdom]).toEqual([6, 3, 3]);
     expect(P(ev('kingmaker', { wisdom: 18 }), 'a').vp).toBe(0);
   });
   it('Resource Conversion: at 20+ Wisdom discard an item for 10 VP; no item, no VP', () => {
@@ -1311,9 +1337,9 @@ describe('Victory card values', () => {
     return s;
   }
 
-  it('Brave Warrior: 3 VP per 2 Daring items', () => {
-    expect(vv(g(['beanie', 'lasso', 'bandana']), 'brave_warrior')).toBe(3);
-    expect(vv(g(['beanie', 'lasso', 'bandana', 'peashooter']), 'brave_warrior')).toBe(6);
+  it('Brave Warrior: 2 VP per Daring item', () => {
+    expect(vv(g(['beanie', 'lasso', 'bandana']), 'brave_warrior')).toBe(6);
+    expect(vv(g(['beanie', 'mittens']), 'brave_warrior')).toBe(2);
   });
   it('Coward: 30 with no Daring item', () => {
     expect(vv(g(['mittens']), 'coward')).toBe(30);
@@ -1331,23 +1357,23 @@ describe('Victory card values', () => {
     s.gambler[P(s, 'a').victory[0]] = 17;
     expect(vv(s, 'ultimate_gambler')).toBe(17);
   });
-  it('Fisher King: more than 80 Fish (strict)', () => {
-    expect(vv(g([], { fish: 80 }), 'fisher_king')).toBe(0);
-    expect(vv(g([], { fish: 81 }), 'fisher_king')).toBe(35);
+  it('Fisher King: 100+ Fish', () => {
+    expect(vv(g([], { fish: 99 }), 'fisher_king')).toBe(0);
+    expect(vv(g([], { fish: 100 }), 'fisher_king')).toBe(50);
   });
   it('Fishing Fishing: 1 per 4 Fish', () => expect(vv(g([], { fish: 15 }), 'fishing_fishing')).toBe(3));
   it('Goose: less than 5 Fish (strict)', () => {
     expect(vv(g([], { fish: 5 }), 'goose')).toBe(0);
-    expect(vv(g([], { fish: 4 }), 'goose')).toBe(40);
+    expect(vv(g([], { fish: 4 }), 'goose')).toBe(35);
   });
-  it('The Greatest Hero: over 100 Bravery (strict)', () => {
-    expect(vv(g([], { bravery: 100 }), 'the_greatest_hero')).toBe(0);
-    expect(vv(g([], { bravery: 101 }), 'the_greatest_hero')).toBe(30);
+  it('The Greatest Hero: 200+ Bravery', () => {
+    expect(vv(g([], { bravery: 199 }), 'the_greatest_hero')).toBe(0);
+    expect(vv(g([], { bravery: 200 }), 'the_greatest_hero')).toBe(50);
   });
   it('Great Hero: 1 per 7 Bravery', () => expect(vv(g([], { bravery: 20 }), 'great_hero')).toBe(2));
   it('Villain: less than 8 Bravery', () => {
     expect(vv(g([], { bravery: 8 }), 'villain')).toBe(0);
-    expect(vv(g([], { bravery: 7 }), 'villain')).toBe(35);
+    expect(vv(g([], { bravery: 7 }), 'villain')).toBe(50);
   });
   it('Gaze upon the World: more than 35 Wisdom', () => {
     expect(vv(g([], { wisdom: 35 }), 'gaze_upon_the_world')).toBe(0);
@@ -1356,7 +1382,7 @@ describe('Victory card values', () => {
   it('Sage: 1 per 3 Wisdom', () => expect(vv(g([], { wisdom: 11 }), 'sage')).toBe(3));
   it('Smooth Brain: less than 5 Wisdom', () => {
     expect(vv(g([], { wisdom: 5 }), 'smooth_brain')).toBe(0);
-    expect(vv(g([], { wisdom: 4 }), 'smooth_brain')).toBe(35);
+    expect(vv(g([], { wisdom: 4 }), 'smooth_brain')).toBe(45);
   });
   it('Specialist: highest in any one of Fish/Bravery/Wisdom (ties count)', () => {
     expect(vv(g([], { fish: 10, bravery: 3, wisdom: 0 }, { fish: 15, bravery: 0, wisdom: 9 }), 'specialist')).toBe(25);
@@ -1368,7 +1394,7 @@ describe('Victory card values', () => {
     expect(vv(g([], { fish: 20, bravery: 6, wisdom: 6 }, { fish: 0, bravery: 5, wisdom: 5 }), 'failist')).toBe(0);
   });
   it('Overlord: highest in all three (ties count)', () => {
-    expect(vv(g([], { fish: 5, bravery: 5, wisdom: 5 }, { fish: 5, bravery: 4, wisdom: 4 }), 'overlord')).toBe(150);
+    expect(vv(g([], { fish: 5, bravery: 5, wisdom: 5 }, { fish: 5, bravery: 4, wisdom: 4 }), 'overlord')).toBe(500);
     expect(vv(g([], { fish: 5, bravery: 5, wisdom: 5 }, { fish: 6, bravery: 4, wisdom: 4 }), 'overlord')).toBe(0);
   });
   it('True Minimalist: no items at all', () => {
@@ -1383,16 +1409,21 @@ describe('Victory card values', () => {
     expect(vv(s, 'minimalist')).toBe(0);
   });
   it('Zen Garden: 3 per Calm item', () => expect(vv(g(['mittens', 'cuppa_tea', 'beanie']), 'zen_garden')).toBe(6));
-  it('Collector: 2 per unique tag across items, incl. Weapon', () => {
+  it('Collector: 2 per 3 unique tags across items, incl. Weapon', () => {
     // beanie: Cozy Daring; mittens: Cozy Calm Cold; wise pen: Weapon Calm Investment => 6 tags
-    expect(vv(g(['beanie', 'mittens', 'wise_pen']), 'collector')).toBe(12);
+    expect(vv(g(['beanie', 'mittens', 'wise_pen']), 'collector')).toBe(4);
+    // + lasso: Western Adventure => 8 tags -> still 2 full sets of 3
+    expect(vv(g(['beanie', 'mittens', 'wise_pen', 'lasso']), 'collector')).toBe(4);
   });
   it('Champion of the Wild West: 7 per Western item', () => expect(vv(g(['cowboy_hat', 'lasso', 'beanie']), 'champion_of_the_wild_west')).toBe(14));
   it('Sail the Stars: each Aquatic item gives 1 per tag on it (Aquatic included)', () => {
     expect(vv(g(['aquatic_small', 'moby_cat', 'beanie']), 'sail_the_stars')).toBe(2 + 4);
   });
-  it('Hoarder: 1 per item', () => expect(vv(g(['beanie', 'mittens', 'lasso']), 'hoarder')).toBe(3));
-  it('Legendary: 10 per Mythical item', () => expect(vv(g(['mythical_staff', 'the_fool']), 'legendary')).toBe(20));
+  it('Hoarder: 3 per 2 items', () => {
+    expect(vv(g(['beanie', 'mittens', 'lasso']), 'hoarder')).toBe(3);
+    expect(vv(g(['beanie', 'mittens', 'lasso', 'bandana']), 'hoarder')).toBe(6);
+  });
+  it('Legendary: 15 per Mythical item', () => expect(vv(g(['mythical_staff', 'the_fool']), 'legendary')).toBe(30));
   it('Poetic Epic: 3 per Adventure item', () => expect(vv(g(['cowboy_hat', 'towel', 'beanie']), 'poetic_epic')).toBe(6));
   it('Fancy Fancy: 3 per Exotic item', () => expect(vv(g(['aquatic_small', 'beanie']), 'fancy_fancy')).toBe(3));
   it('Bundled up: 5 per Cozy item', () => expect(vv(g(['beanie', 'mittens', 'lasso']), 'bundled_up')).toBe(10));
@@ -1401,17 +1432,17 @@ describe('Victory card values', () => {
     expect(vv(g(['the_great_catsby', 'a_tale_of_two_kitties', 'beanie']), 'scholarly_traveler')).toBe(21);
     expect(vv(g(['the_great_catsby', 'beanie']), 'scholarly_traveler')).toBe(0);
   });
-  it('The Journey: 5 per disjoint Daring+Adventure pair; a dual-tag item fills one side only', () => {
+  it('The Journey: 7 per disjoint Daring+Adventure pair; a dual-tag item fills one side only', () => {
     expect(vv(g(['cowboy_hat']), 'the_journey')).toBe(0);
-    expect(vv(g(['cowboy_hat', 'lasso']), 'the_journey')).toBe(5);
-    expect(vv(g(['cowboy_hat', 'lasso', 'beanie']), 'the_journey')).toBe(5);
-    expect(vv(g(['cowboy_hat', 'lasso', 'bandana', 'beanie']), 'the_journey')).toBe(10);
-    expect(vv(g(['beanie', 'peashooter', 'towel']), 'the_journey')).toBe(5); // Daring x2 + Adventure x1
+    expect(vv(g(['cowboy_hat', 'lasso']), 'the_journey')).toBe(7);
+    expect(vv(g(['cowboy_hat', 'lasso', 'beanie']), 'the_journey')).toBe(7);
+    expect(vv(g(['cowboy_hat', 'lasso', 'bandana', 'beanie']), 'the_journey')).toBe(14);
+    expect(vv(g(['beanie', 'peashooter', 'towel']), 'the_journey')).toBe(7); // Daring x2 + Adventure x1
   });
-  it('Burning Ambition: 5 per Hot+Daring pair', () => expect(vv(g(['peashooter', 'beanie', 'lasso']), 'burning_ambition')).toBe(5));
-  it('Absolute Zero: 6 per Calm+Cold pair', () => {
-    expect(vv(g(['mittens', 'cuppa_tea', 'a_tale_of_two_kitties']), 'absolute_zero')).toBe(6);
-    expect(vv(g(['mittens', 'frozen_tear', 'cuppa_tea', 'a_tale_of_two_kitties']), 'absolute_zero')).toBe(12);
+  it('Burning Ambition: 7 per Hot+Daring pair', () => expect(vv(g(['peashooter', 'beanie', 'lasso']), 'burning_ambition')).toBe(7));
+  it('Absolute Zero: 7 per Calm+Cold pair', () => {
+    expect(vv(g(['mittens', 'cuppa_tea', 'a_tale_of_two_kitties']), 'absolute_zero')).toBe(7);
+    expect(vv(g(['mittens', 'frozen_tear', 'cuppa_tea', 'a_tale_of_two_kitties']), 'absolute_zero')).toBe(14);
   });
   it('Sage of Bahamut: with a Hot item, +6 per Cold item', () => {
     expect(vv(g(['peashooter', 'mittens', 'frozen_tear']), 'sage_of_bahamut')).toBe(12);
@@ -1423,8 +1454,8 @@ describe('Victory card values', () => {
     expect(vv(g(['peashooter']), 'sage_of_bolas')).toBe(0);
   });
   it('Tarot Club: 3 per Tarot item', () => expect(vv(g(['the_fool', 'the_tower', 'beanie']), 'tarot_club')).toBe(6));
-  it('Lord of the Mysteries: with The Fool, +9 per Tarot item', () => {
-    expect(vv(g(['the_fool', 'the_tower']), 'lord_of_the_mysteries')).toBe(18);
+  it('Lord of the Mysteries: with The Fool, +8 per Tarot item', () => {
+    expect(vv(g(['the_fool', 'the_tower']), 'lord_of_the_mysteries')).toBe(16);
     expect(vv(g(['the_tower', 'the_sun']), 'lord_of_the_mysteries')).toBe(0);
   });
   it('Small is Big: 4 per Small item', () => expect(vv(g(['aquatic_small', 'calm_small', 'aquatic_medium']), 'small_is_big')).toBe(8));
@@ -1434,17 +1465,17 @@ describe('Victory card values', () => {
     expect(vv(g(['aquatic_medium', 'daring_medium', 'calm_medium']), 'middle_child_syndrome')).toBe(20);
     expect(vv(g(['aquatic_medium', 'aquatic_medium', 'daring_medium', 'calm_medium']), 'middle_child_syndrome')).toBe(20);
   });
-  it('Tunnel Vision: at 60+ Bravery, +2 per Daring item', () => {
-    expect(vv(g(['beanie', 'lasso'], { bravery: 60 }), 'tunnel_vision')).toBe(4);
-    expect(vv(g(['beanie', 'lasso'], { bravery: 59 }), 'tunnel_vision')).toBe(0);
+  it('Tunnel Vision: at 150+ Bravery, +4 per Daring item', () => {
+    expect(vv(g(['beanie', 'lasso'], { bravery: 150 }), 'tunnel_vision')).toBe(8);
+    expect(vv(g(['beanie', 'lasso'], { bravery: 149 }), 'tunnel_vision')).toBe(0);
   });
-  it('Meditation: at 20+ Wisdom, +4 per Calm item', () => {
-    expect(vv(g(['mittens', 'cuppa_tea'], { wisdom: 20 }), 'meditation')).toBe(8);
-    expect(vv(g(['mittens', 'cuppa_tea'], { wisdom: 19 }), 'meditation')).toBe(0);
+  it('Meditation: at 50+ Wisdom, +4 per Calm item', () => {
+    expect(vv(g(['mittens', 'cuppa_tea'], { wisdom: 50 }), 'meditation')).toBe(8);
+    expect(vv(g(['mittens', 'cuppa_tea'], { wisdom: 49 }), 'meditation')).toBe(0);
   });
-  it('Successful Investing: at 100+ Fish, 4 per Investment item', () => {
-    expect(vv(g(['space_stock', 'wise_pen'], { fish: 100 }), 'successful_investing')).toBe(8);
-    expect(vv(g(['space_stock', 'wise_pen'], { fish: 99 }), 'successful_investing')).toBe(0);
+  it('Successful Investing: at 120+ Fish, 4 per Investment item', () => {
+    expect(vv(g(['space_stock', 'wise_pen'], { fish: 120 }), 'successful_investing')).toBe(8);
+    expect(vv(g(['space_stock', 'wise_pen'], { fish: 119 }), 'successful_investing')).toBe(0);
   });
   it('Yin and Yang: same number of Hot and Cold, at least 1 each; dual-tag items count on both sides', () => {
     expect(vv(g([]), 'ying_and_yang')).toBe(0);
@@ -1452,11 +1483,11 @@ describe('Victory card values', () => {
     expect(vv(g(['meowjito']), 'ying_and_yang')).toBe(35);
     expect(vv(g(['peashooter', 'burning_ember', 'mittens']), 'ying_and_yang')).toBe(0);
   });
-  it('Victorious Victories: 4 per Victory card held, itself included', () => {
+  it('Victorious Victories: 5 per Victory card held, itself included', () => {
     const s = g();
     giveVictory(s, 'a', 'goose');
     giveVictory(s, 'a', 'sage');
-    expect(vv(s, 'victorious_victories')).toBe(12);
+    expect(vv(s, 'victorious_victories')).toBe(15);
   });
   it('Force Multiplier: worth your in-game VP', () => expect(vv(g([], { vp: 12 }), 'force_multiplier')).toBe(12));
   it('Unbreakable Shield: 15 per Armor', () => expect(vv(g(['thinking_cap', 'viking_helmet', 'the_hanged_man']), 'unbreakable_shield')).toBe(30));
@@ -1496,7 +1527,7 @@ describe('end-game scoring', () => {
     s = finish(s);
     expect(s.phase).toBe('gameOver');
     const fa = s.final!.find((f) => f.pid === 'a')!;
-    expect(fa.total).toBe(10 + 3 + 10 + 2);
+    expect(fa.total).toBe(10 + 3 + 10 + 3); // in-game VP, item VP, Force Multiplier, Hoarder (2 items)
     expect(s.final![0].pid).toBe('a');
   });
 
@@ -1612,7 +1643,7 @@ describe('phase flow', () => {
     expect(s.victoryDeck).toContain(d.options[0]);
     expect(s.victoryDeck.length).toBe(51 - 4);
     expect(s.players.every((p) => p.drawn && !p.picked)).toBe(true);
-    expect(s.deck.length).toBe(162 - 2);
+    expect(s.deck.length).toBe(165 - 2);
   });
 
   it('rounds: next round only when everyone picked, finished and nobody holds', () => {
@@ -1985,3 +2016,125 @@ describe('bot games: invariants for 2-8 players', () => {
     }
   });
 });
+
+/* ═════════════════════════ 2026-12-16 balance pass & new cards ═════════════════════════ */
+
+describe('2026-12-16 changes', () => {
+  function evt(id: string, v: Partial<ReturnType<typeof stats>> = {}, n = 2, setup?: (s: GameState) => void): GameState {
+    const s = newGame(n);
+    set(s, 'a', v);
+    setup?.(s);
+    draw(s, 'a', id);
+    return pick(s, 'a');
+  }
+
+  it('players start with 25 Fish by default', () => {
+    const s = createGame([{ id: 'a', name: 'A', isBot: false }, { id: 'b', name: 'B', isBot: false }], 5);
+    expect(s.players.map((p) => p.fish)).toEqual([25, 25]);
+  });
+
+  it('Stock Ticker is a Stock (Stock Maniac counts it); Takoyaki is Hot', () => {
+    const s = newGame();
+    give(s, 'a', 'stock_ticker', 'space_stock');
+    giveVictory(s, 'a', 'stock_maniac');
+    const u = P(s, 'a').victory[0];
+    expect(victoryValue(s, P(s, 'a'), victoryDefOf(u), u)).toBe(14);
+    expect(itemDefOfId('takoyaki').tags).toContain('Hot');
+  });
+
+  it('Curiosity: discard all Victory cards and draw that many new ones; OR +4 Fish', () => {
+    const s0 = newGame();
+    const old = [giveVictory(s0, 'a', 'coward'), giveVictory(s0, 'a', 'goose')];
+    stackVictory(s0, 'sage', 'hoarder');
+    draw(s0, 'a', 'curiosity');
+    const s = pick(s0, 'a');
+    expect(P(s, 'a').victory.map(def).sort()).toEqual(['hoarder', 'sage']);
+    for (const u of old) expect(s.victoryDiscard).toContain(u);
+    expect(stats(evt('curiosity', {}, 2), 'a').fish).toBe(15); // no Victory cards: nothing happens
+    const t = newGame();
+    draw(t, 'a', 'curiosity');
+    expect(P(pick(t, 'a', 'or'), 'a').fish).toBe(19);
+  });
+
+  it("Meow's Mindblower: with 10+ Wisdom or Bravery, lose 10 of one (your choice) for +20 Fish", () => {
+    let s = evt('meows_mindblower', { bravery: 12, wisdom: 15 });
+    const d = dec(s, 'a') as Extract<Decision, { type: 'choose' }>;
+    expect(d.options.map((o) => o.disabled)).toEqual([false, false]);
+    s = answer(s, 'a', 1);
+    expect(stats(s, 'a')).toMatchObject({ bravery: 12, wisdom: 5, fish: 35 });
+    // only one stat qualifies: no question
+    expect(stats(evt('meows_mindblower', { bravery: 3, wisdom: 10 }), 'a')).toMatchObject({ bravery: 3, wisdom: 0, fish: 35 });
+    // neither: nothing
+    expect(stats(evt('meows_mindblower', { bravery: 9, wisdom: 9 }), 'a')).toMatchObject({ bravery: 9, wisdom: 9, fish: 15 });
+    // Mind Shuffle doesn't let you pay Bravery you don't have
+    s = evt('meows_mindblower', { bravery: 2, wisdom: 40 }, 2, (t) => give(t, 'a', 'mind_shuffle'));
+    expect(stats(s, 'a')).toMatchObject({ bravery: 2, wisdom: 30, fish: 35 });
+    // OR: +1 / +1
+    const t = newGame();
+    draw(t, 'a', 'meows_mindblower');
+    expect(stats(pick(t, 'a', 'or'), 'a')).toMatchObject({ bravery: 1, wisdom: 1 });
+  });
+
+  it('Calico Elephant Gift Exchange: A picks B\'s item, B picks C\'s item, the two swap', () => {
+    let s = newGame(3);
+    const [bx] = give(s, 'b', 'beanie');
+    const [cy] = give(s, 'c', 'mittens');
+    const [ay] = give(s, 'a', 'lasso');
+    draw(s, 'a', 'calico_elephant_gift_exchange');
+    s = pick(s, 'a');
+    expect(dec(s, 'a')).toMatchObject({ type: 'chooseOpponentItem' });
+    s = answer(s, 'a', bx);
+    expect(idle(s, 'a')).toBe(true);
+    const d = dec(s, 'b') as Extract<Decision, { type: 'chooseOpponentItem' }>;
+    expect(d.options.map((o) => o.uid).sort()).toEqual([ay, cy].sort()); // not B's own items
+    s = answer(s, 'b', cy);
+    expect(P(s, 'b').items).toEqual([cy]);
+    expect(P(s, 'c').items).toEqual([bx]);
+    expect(P(s, 'a').items).toEqual([ay]);
+  });
+
+  it('Gift Exchange: B may pick from the player who started it; slot overflow is fixed', () => {
+    let s = newGame(2);
+    const [bw] = give(s, 'b', 'wise_pen');
+    const [aw] = give(s, 'a', 'fishy_spear');
+    draw(s, 'a', 'calico_elephant_gift_exchange');
+    s = pick(s, 'a');
+    s = answer(s, 'a', bw);
+    s = answer(s, 'b', aw);
+    expect(P(s, 'a').items).toEqual([bw]);
+    expect(P(s, 'b').items).toEqual([aw]);
+  });
+
+  it('Gift Exchange: nothing to pick, nothing happens; OR +5 Fish -1 Bravery', () => {
+    const s = evt('calico_elephant_gift_exchange', {}, 3);
+    expect(s.players.every((p) => p.resolutions.length === 0)).toBe(true);
+    const t = newGame();
+    set(t, 'a', { bravery: 3 });
+    draw(t, 'a', 'calico_elephant_gift_exchange');
+    expect(stats(pick(t, 'a', 'or'), 'a')).toMatchObject({ fish: 20, bravery: 2 });
+  });
+
+  it('running totals: Space Stock / Stock Ticker credited separately; Discount Ticket savings; reset on discard', () => {
+    let s = newGame();
+    const [stock, ticker, ticket] = give(s, 'a', 'space_stock', 'stock_ticker', 'discount_ticket', 'the_tower');
+    draw(s, 'a', 'epiphany');
+    s = pick(s, 'a');
+    queueDice(5, 6);
+    s = roll(s, 'a');
+    expect(s.stats[stock]).toMatchObject({ fish: 4, triggers: 2 });
+    expect(s.stats[ticker]).toMatchObject({ fish: 4, triggers: 2 });
+    s.players.forEach((p) => { p.picked = false; });
+    draw(s, 'a', 'towel');
+    s = pick(s, 'a');
+    expect(s.stats[ticket]).toMatchObject({ saved: 5 });
+    // discarded items lose their totals
+    const death = give1(s, 'b', 'death');
+    s = act(s, 'b', { type: 'activate', uid: death });
+    s = answer(s, 'b', stock);
+    expect(s.stats[stock]).toBeUndefined();
+  });
+});
+
+function itemDefOfId(id: string) {
+  return ALL_CARDS.find((c) => c.id === id) as Extract<CardDef, { kind: 'item' }>;
+}

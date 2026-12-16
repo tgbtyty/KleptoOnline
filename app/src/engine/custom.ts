@@ -103,6 +103,69 @@ export const CUSTOM: Record<string, CustomFn> = {
   /** The Lovers: distribute Fish (from the bank) among all players. */
   distributeFish: (_e, _p, _ctx, args) => [{ op: '_distribute', total: Number(args.total ?? 30), min: Number(args.min ?? 5) }],
 
+  /** The Lovers: you and the chosen player both end with the average of your Fish (you get the odd one). */
+  averageFish: (e, p, ctx) => {
+    const q = target(e, ctx);
+    if (!q) return;
+    const total = p.fish + q.fish;
+    const mine = Math.ceil(total / 2);
+    const theirs = total - mine;
+    e.log('log.loversAverage', { p: `p:${p.id}`, t: `p:${q.id}`, a: mine, b: theirs }, p.id);
+    e.gain(p, 'fish', mine - p.fish, ctx.card);
+    e.gain(q, 'fish', theirs - q.fish, ctx.card);
+  },
+
+  /** Curiosity: discard all your Victory cards and draw that many new ones. */
+  redrawVictory: (e, p) => {
+    const old = [...p.victory];
+    if (!old.length) return;
+    // Draw first, then discard, so a reshuffle can't hand the same cards back.
+    p.victory = [];
+    e.drawVictory(p, old.length);
+    e.s.victoryDiscard.push(...old);
+    e.log('log.redrewVictory', { p: `p:${p.id}`, n: old.length }, p.id);
+  },
+
+  /**
+   * Calico Elephant Gift Exchange: you pick an item X from player B; B then picks
+   * an item Y from any other player C; X and Y swap owners (B gets Y, C gets X).
+   */
+  giftExchange: () => [
+    { op: 'pickOpponentItem', into: 'gift1', reason: 'pick.giftFirst' },
+    { op: 'custom', fn: '_giftPass' },
+  ],
+  _giftPass: (e, p, ctx) => {
+    const first = ctx.vars.gift1 as { pid: string; uid: string } | null;
+    if (!first) return;
+    const b = e.player(first.pid);
+    e.log('log.giftFirst', { p: `p:${p.id}`, t: `p:${b.id}`, c: `c:${first.uid}` }, p.id);
+    e.fx({ type: 'trigger', pid: b.id, card: first.uid });
+    // B answers on their own screen; queued after whatever B is doing now.
+    e.enqueue(b, { kind: 'trigger', card: ctx.card, vars: { gift1: first } }, [
+      { op: 'pickOpponentItem', into: 'gift2', reason: 'pick.giftSecond' },
+      { op: 'custom', fn: '_giftSwap' },
+    ], ctx.card);
+  },
+  _giftSwap: (e, b, ctx) => {
+    const first = ctx.vars.gift1 as { pid: string; uid: string };
+    const second = ctx.vars.gift2 as { pid: string; uid: string } | null;
+    if (!second) return;
+    const c = e.player(second.pid);
+    // Either item may have changed hands (a trade) while B was choosing.
+    if (!b.items.includes(first.uid) || !c.items.includes(second.uid)) {
+      e.log('log.giftFailed', { p: `p:${b.id}` }, b.id);
+      return;
+    }
+    b.items.splice(b.items.indexOf(first.uid), 1);
+    c.items.splice(c.items.indexOf(second.uid), 1);
+    e.addItem(b, second.uid);
+    e.addItem(c, first.uid);
+    e.log('log.giftSwap', { p: `p:${b.id}`, c: `c:${second.uid}`, t: `p:${c.id}`, d: `c:${first.uid}` }, b.id);
+    e.fx({ type: 'trigger', pid: b.id, card: second.uid });
+    e.fx({ type: 'trigger', pid: c.id, card: first.uid });
+    for (const x of [b, c]) if (e.overflowing(x)) e.enqueue(x, { kind: 'slots', vars: {} }, [{ op: '_fixSlots' }]);
+  },
+
   /** Kingmaker: give the chosen player some of a resource. */
   giveTarget: (e, _p, ctx, args) => {
     const q = target(e, ctx);
@@ -122,9 +185,12 @@ export const CUSTOM: Record<string, CustomFn> = {
   },
 };
 
-/** The `n` most recently discarded cards, not counting `exclude` (Judgement doesn't count itself). */
+/**
+ * The `n` most recently discarded cards for Judgement: Event cards are not
+ * counted, and neither is `exclude` (Judgement doesn't count itself).
+ */
 export function recentDiscards(s: GameState, n: number, exclude?: string): string[] {
-  return s.discard.filter((u) => u !== exclude).slice(-n);
+  return s.discard.filter((u) => u !== exclude && defOf(u).kind !== 'event').slice(-n);
 }
 
 type Check = (e: Engine, p: PlayerState) => boolean;

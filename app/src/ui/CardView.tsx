@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { artOf, defOf, defIdOf, printOf } from '../cards';
 import { useT } from '../i18n';
 import manifest from '../cards/artManifest.json';
 import { HIDDEN } from '../engine/view';
 import { Modal, RES_ICON, RichText } from './common';
+import { useSession } from '../net/session';
+import type { Resource } from '../cards/types';
 
 const BASE = import.meta.env.BASE_URL;
 const hasArt = (id?: string) => !!id && !!(manifest as Record<string, { art: boolean }>)[id]?.art;
@@ -49,6 +52,7 @@ export function CardView({ uid, size = 'md', onClick, selected, glow, value, noP
   const orText = tc(id, 'orText');
   const art = artOf(uid);
   const print = printOf(uid);
+  const statLine = def.kind === 'item' ? <CardStats uid={uid} compact={size === 'xs'} /> : null;
 
   return (
     <div
@@ -101,6 +105,8 @@ export function CardView({ uid, size = 'md', onClick, selected, glow, value, noP
         </div>
       )}
 
+      {statLine}
+
       {orTitle && def.kind !== 'victory' && size !== 'xs' && (
         <div className="card-or">
           <div className="or-word">{t('ui.or')}</div>
@@ -141,6 +147,81 @@ export function CardView({ uid, size = 'md', onClick, selected, glow, value, noP
         </span>
       )}
     </div>
+  );
+}
+
+const STAT_RES: Resource[] = ['fish', 'bravery', 'wisdom', 'vp'];
+
+/** Running totals of what an owned item has done so far (e.g. Fish made by Space Stock). */
+export function CardStats({ uid, compact }: { uid: string; compact?: boolean }) {
+  const { t } = useT();
+  const st = useSession((s) => s.view?.stats?.[uid]);
+  if (!st) return null;
+  const res = STAT_RES.filter((r) => st[r]).map((r) => `${st[r] > 0 ? '+' : ''}${st[r]} ${RES_ICON[r]}`);
+  const extra = [
+    ...(st.saved ? [t('stats.saved', { n: st.saved })] : []),
+    ...(st.triggers ? [t('stats.triggers', { n: st.triggers })] : []),
+  ];
+  const all = [...res, ...extra];
+  if (!all.length) return null;
+  const shown = compact ? (res.length ? res : extra.slice(0, 1)) : all;
+  return (
+    <div className="card-stats" title={`${t('stats.title')}: ${all.join(' · ')}`}>
+      {!compact && <span className="card-stats-label">{t('stats.title')}: </span>}
+      {shown.join(' · ')}
+    </div>
+  );
+}
+
+/**
+ * A card name in running text (the log): hovering shows the card next to the
+ * pointer, clicking opens it (also works on touch screens).
+ */
+export function CardHoverName({ uid, children }: { uid: string; children: ReactNode }) {
+  const { tc } = useT();
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const [zoom, setZoom] = useState(false);
+  let def;
+  try {
+    def = defOf(uid);
+  } catch {
+    return <b className="log-card">{children}</b>;
+  }
+  const W = 160, H = 250;
+  const style = pos
+    ? {
+        left: pos.x > W + 30 ? pos.x - W - 18 : pos.x + 18,
+        top: Math.max(8, Math.min(pos.y - H / 2, window.innerHeight - H - 40)),
+      }
+    : undefined;
+  return (
+    <>
+      <b
+        className={`log-card hover-card-name kind-${def.kind}`}
+        onMouseEnter={(e) => setPos({ x: e.clientX, y: e.clientY })}
+        onMouseMove={(e) => setPos({ x: e.clientX, y: e.clientY })}
+        onMouseLeave={() => setPos(null)}
+        onClick={() => {
+          setPos(null);
+          setZoom(true);
+        }}
+      >
+        {children}
+      </b>
+      {pos && createPortal(
+        <div className="card-hover" style={style}>
+          <CardView uid={uid} size="sm" noPrint />
+        </div>,
+        document.body,
+      )}
+      {zoom && (
+        <Modal title={tc(defIdOf(uid), 'name')} onClose={() => setZoom(false)}>
+          <div className="center row">
+            <CardView uid={uid} size="lg" />
+          </div>
+        </Modal>
+      )}
+    </>
   );
 }
 

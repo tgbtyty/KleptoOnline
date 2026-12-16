@@ -163,7 +163,7 @@ export interface GameOptions {
 }
 
 export const DEFAULT_OPTIONS: GameOptions = {
-  startingFish: 15,
+  startingFish: 25,
   victoryKeep: 2,
   victoryDrawSetup: 3,
   victoryDrawMid: 3,
@@ -193,6 +193,12 @@ export interface GameState {
   /** Gambler results etc. computed during scoring. */
   gambler: Record<string, number>;
   copies: Record<string, string>;
+  /**
+   * Running totals per item instance (uid) while it is owned: resources it
+   * produced (fish/bravery/wisdom/vp), Fish it 'saved' on purchases and how
+   * many times it 'triggered'. Reset when the item is discarded.
+   */
+  stats: Record<string, Record<string, number>>;
   final: FinalScore[] | null;
 
   nextId: number;

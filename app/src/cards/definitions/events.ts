@@ -75,4 +75,28 @@ export const EVENT_CARDS: EventDef[] = [
       { op: 'custom', fn: 'viewVictory' },
     ])],
     orOps: [gain('fish', 2)] }),
+
+  /* ───────── added after the DEC 2026 print (no printed card yet) ───────── */
+  event({ id: 'curiosity',
+    ops: [{ op: 'custom', fn: 'redrawVictory' }],
+    orOps: [gain('fish', 4)] }),
+  event({ id: 'meows_mindblower',
+    ops: [{
+      op: 'if',
+      cond: { any: [{ stat: 'wisdom', cmp: '>=', value: 10 }, { stat: 'bravery', cmp: '>=', value: 10, raw: true }] },
+      then: [
+        {
+          op: 'choose',
+          options: [
+            { label: 'opt.lose', params: { n: 10, res: 'bravery' }, cond: { stat: 'bravery', cmp: '>=', value: 10, raw: true }, ops: [gain('bravery', -10)] },
+            { label: 'opt.lose', params: { n: 10, res: 'wisdom' }, cond: { stat: 'wisdom', cmp: '>=', value: 10 }, ops: [gain('wisdom', -10)] },
+          ],
+        },
+        gain('fish', 20),
+      ],
+    }],
+    orOps: [gain('bravery', 1), gain('wisdom', 1)] }),
+  event({ id: 'calico_elephant_gift_exchange',
+    ops: [{ op: 'custom', fn: 'giftExchange' }],
+    orOps: [gain('fish', 5), gain('bravery', -1)] }),
 ];

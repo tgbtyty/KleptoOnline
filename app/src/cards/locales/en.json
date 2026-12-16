@@ -1,7 +1,7 @@
 {
   "brave_warrior": {
     "name": "Brave Warrior",
-    "text": "[3] Victory Points for each 2 items with the \"Daring\" tag"
+    "text": "[2] Victory Points for each item with the \"Daring\" tag"
   },
   "coward": {
     "name": "Coward",
@@ -21,7 +21,7 @@
   },
   "fisher_king": {
     "name": "Fisher King",
-    "text": "If you end the game with more than 80 **Fish,** this card is worth [35] Victory Points"
+    "text": "If you end the game with 100+ **Fish,** this card is worth [50] Victory Points"
   },
   "fishing_fishing": {
     "name": "Fishing Fishing",
@@ -29,11 +29,11 @@
   },
   "goose": {
     "name": "Goose",
-    "text": "[40] Victory Points if you end the game with less than 5 **Fish**"
+    "text": "[35] Victory Points if you end the game with less than 5 **Fish**"
   },
   "the_greatest_hero": {
     "name": "The Greatest Hero",
-    "text": "[30] Victory Points if you end the game with over 100 **Bravery**."
+    "text": "[50] Victory Points if you end the game with 200+ **Bravery**."
   },
   "great_hero": {
     "name": "Great Hero",
@@ -41,7 +41,7 @@
   },
   "villain": {
     "name": "Villain",
-    "text": "[35] Victory points if you end the game with less than 8 **Bravery**."
+    "text": "[50] Victory points if you end the game with less than 8 **Bravery**."
   },
   "gaze_upon_the_world": {
     "name": "Gaze upon the World",
@@ -53,7 +53,7 @@
   },
   "smooth_brain": {
     "name": "Smooth Brain",
-    "text": "[35] Victory Points if you have less than 5 **Wisdom**."
+    "text": "[45] Victory Points if you have less than 5 **Wisdom**."
   },
   "specialist": {
     "name": "Specialist",
@@ -73,7 +73,7 @@
   },
   "collector": {
     "name": "Collector",
-    "text": "[2] Victory Points for each unique tag amongst your cards."
+    "text": "[2] Victory Points for each 3 unique tags amongst your cards."
   },
   "clone": {
     "name": "Clone",
@@ -93,11 +93,11 @@
   },
   "hoarder": {
     "name": "Hoarder",
-    "text": "[1] Victory Point for each item you have."
+    "text": "[3] Victory Points for each 2 items you have."
   },
   "legendary": {
     "name": "Legendary",
-    "text": "[10] Victory Points for each item you have with the \"Mythical\" tag."
+    "text": "[15] Victory Points for each item you have with the \"Mythical\" tag."
   },
   "poetic_epic": {
     "name": "Poetic Epic",
@@ -121,7 +121,7 @@
   },
   "the_journey": {
     "name": "The Journey",
-    "text": "[5] Victory Points for each pair of \"Daring\" and \"Adventure\" items you have."
+    "text": "[7] Victory Points for each pair of \"Daring\" and \"Adventure\" items you have."
   },
   "victory_ception": {
     "name": "Victory-Ception",
@@ -137,11 +137,11 @@
   },
   "burning_ambition": {
     "name": "Burning Ambition",
-    "text": "[5] Victory Points for each pair of \"Hot\" and \"Daring\" Items you have."
+    "text": "[7] Victory Points for each pair of \"Hot\" and \"Daring\" Items you have."
   },
   "absolute_zero": {
     "name": "Absolute Zero",
-    "text": "[6] Victory Points for each pair of \"Calm\" and \"Cold\" items you have."
+    "text": "[7] Victory Points for each pair of \"Calm\" and \"Cold\" items you have."
   },
   "tarot_club": {
     "name": "Tarot Club",
@@ -149,7 +149,7 @@
   },
   "lord_of_the_mysteries": {
     "name": "Lord of the Mysteries",
-    "text": "If you have \"The Fool\", your \"Tarot\" items are worth +[9] Victory Points."
+    "text": "If you have \"The Fool\", your \"Tarot\" items are worth +[8] Victory Points."
   },
   "small_is_big": {
     "name": "Small is Big",
@@ -165,15 +165,15 @@
   },
   "tunnel_vision": {
     "name": "Tunnel Vision",
-    "text": "If you have 60+ **Bravery**, your \"Daring\" Items are worth +[2] Victory Points."
+    "text": "If you have 150+ **Bravery**, your \"Daring\" Items are worth +[4] Victory Points."
   },
   "meditation": {
     "name": "Meditation",
-    "text": "If you have 20+ **Wisdom**, your \"Calm\" Items are worth +[4] Victory Points."
+    "text": "If you have 50+ **Wisdom**, your \"Calm\" Items are worth +[4] Victory Points."
   },
   "successful_investing": {
     "name": "Successful Investing",
-    "text": "If you have 100+ **Fish**, your \"Investment\" Items give [4] Victory Points."
+    "text": "If you have 120+ **Fish**, your \"Investment\" Items give [4] Victory Points."
   },
   "ying_and_yang": {
     "name": "Yin and Yang",
@@ -181,11 +181,11 @@
   },
   "victorious_victories": {
     "name": "Victorious Victories",
-    "text": "[4] Victory Points for each Victory Card you have."
+    "text": "[5] Victory Points for each Victory Card you have."
   },
   "overlord": {
     "name": "Overlord",
-    "text": "[150] Victory Points if you ended the game with the highest **Fish**, **Bravery**, AND **Wisdom**."
+    "text": "[500] Victory Points if you ended the game with the highest **Fish**, **Bravery**, AND **Wisdom**."
   },
   "force_multiplier": {
     "name": "Force Multiplier",
@@ -241,7 +241,7 @@
   },
   "ascension_blade": {
     "name": "Ascension Blade",
-    "text": "When you gain a **Victory Point** during the game, gain 1 more.",
+    "text": "Whenever you gain **Victory Points** during the game, also gain 3 **Wisdom**.",
     "orTitle": "Sword Stuck",
     "orText": "+3 **Fish**"
   },
@@ -289,7 +289,7 @@
   },
   "explorer_collar": {
     "name": "Explorer Collar",
-    "text": "When you buy an Adventure Item, gain 4 **Bravery**",
+    "text": "When you buy an Adventure Item, gain 2 **Victory Points**",
     "orTitle": "Think",
     "orText": "+2 **Fish**"
   },
@@ -307,7 +307,7 @@
   },
   "peaceful_collar": {
     "name": "Peaceful Collar",
-    "text": "When you buy a Calm Item, gain +3 **Wisdom**",
+    "text": "When you buy a Calm Item, gain +4 **Wisdom**",
     "orTitle": "Think",
     "orText": "+2 **Fish**"
   },
@@ -551,13 +551,13 @@
   },
   "the_emperor": {
     "name": "The Emperor",
-    "text": "Discard this card, gain 5 **Victory Points**.",
+    "text": "Discard this card, gain 10 **Victory Points**.",
     "orTitle": "Not Star!",
     "orText": "+2 **Fish**"
   },
   "the_empress": {
     "name": "The Empress",
-    "text": "Discard this card, Draw and Discard a **Victory Card**.",
+    "text": "Discard this card, Draw 2 and Discard 2 **Victory Cards**.",
     "orTitle": "Not Star!",
     "orText": "+2 **Fish**"
   },
@@ -599,7 +599,7 @@
   },
   "temperance": {
     "name": "Temperance",
-    "text": "Discard this card, gain 2 **Fish** for each item you have. (maximum 50 **Fish**)",
+    "text": "Discard this card, gain 3 **Fish** for each item you have. (maximum 50 **Fish**)",
     "orTitle": "Not Star!",
     "orText": "+2 **Fish**"
   },
@@ -629,13 +629,13 @@
   },
   "judgement": {
     "name": "Judgement",
-    "text": "Discard this card, take an item from the Discard Pile. (must be in the 5 most recently discarded cards)",
+    "text": "Discard this card, take an item from the Discard Pile. (must be in the 5 most recently discarded cards, not counting Event cards)",
     "orTitle": "Not Star!",
     "orText": "+2 **Fish**"
   },
   "the_lovers": {
     "name": "The Lovers",
-    "text": "Discard this card, distribute 30 **Fish** among the players however you want. (each player must get at least 5 **Fish**)",
+    "text": "Discard this card, choose another player. You both end up with the average of your **Fish**. (if it doesn't divide evenly, you get the extra Fish)",
     "orTitle": "Not Star!",
     "orText": "+2 **Fish**"
   },
@@ -866,5 +866,23 @@
     "text": "+1 **Wisdom**\n\nIf you have 20+ **Wisdom**:\nLook at another player's **Victory Cards**",
     "orTitle": "Not Smart Enough",
     "orText": "+2 **Fish**"
+  },
+  "curiosity": {
+    "name": "Curiosity",
+    "text": "**Killed the Cat:** Discard all your **Victory Cards**, then draw a new one for each card you discarded.",
+    "orTitle": "Don't Open the Box",
+    "orText": "+4 **Fish**"
+  },
+  "meows_mindblower": {
+    "name": "Meow's Mindblower",
+    "text": "**Mindblown:** If you have at least 10 **Wisdom** or **Bravery**, choose one of them to lose 10 of.\n+20 **Fish**",
+    "orTitle": "Mindnope",
+    "orText": "+1 **Bravery**, +1 **Wisdom**"
+  },
+  "calico_elephant_gift_exchange": {
+    "name": "Calico Elephant Gift Exchange",
+    "text": "**Participate:** Select an item from a player. That player then selects an item from another player. The two items swap.",
+    "orTitle": "Scrooge",
+    "orText": "+5 **Fish**, -1 **Bravery**"
   }
 }

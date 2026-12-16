@@ -364,3 +364,20 @@ button.chip { cursor: pointer; }
 @media (max-width: 1100px) { .dice-feed { right: 270px; } }
 @media (max-width: 800px) { .dice-feed { right: 1rem; bottom: 240px; } }
 .dice-feed { align-items: flex-end; }
+
+/* extra Weapon/Armor slots (Tower, Hanged Man, Efficient Carrying) wrap instead of spilling out of the board */
+.slots { flex-wrap: wrap; min-width: 0; }
+.my-body > .slots { flex: 0 1 auto; }
+.my-body > .other-items { flex: 1 1 180px; min-width: 140px; }
+.opp-left { min-width: 0; max-width: 100%; }
+.opp-body > .opp-left { flex: 0 1 auto; }
+
+/* running totals on items (Space Stock's Fish etc.) */
+.card-stats { margin-top: auto; font-size: 0.85em; font-weight: 800; color: #2f6f3e; background: #e9f6ec; border-radius: 6px; padding: 0.1em 0.35em; text-align: center; line-height: 1.25; }
+.card-stats-label { font-weight: 600; opacity: 0.8; }
+.card-xs .card-stats { font-size: 0.95em; padding: 0 0.2em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* card previews when hovering card names in the log */
+.hover-card-name { cursor: help; text-decoration: underline dotted; text-underline-offset: 2px; }
+.hover-card-name:hover { color: var(--accent); }
+.card-hover { position: fixed; z-index: 200; pointer-events: none; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35)); animation: deal 0.12s ease-out; }

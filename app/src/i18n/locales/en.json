@@ -168,11 +168,15 @@
   "pick.magicianGive": "Give which of your items back?",
   "pick.discardOpponentItem": "Discard which opponent item?",
   "pick.takoyaki": "What will your next die show?",
+  "pick.lovers": "Average your Fish with whom?",
+  "pick.giftFirst": "Gift Exchange: pick another player's item. That player then picks an item from someone else, and the two items swap.",
+  "pick.giftSecond": "Gift Exchange: one of your items was picked! Now pick an item from another player. You get it, and they get the item that was picked from you.",
 
   "opt.gain": "{n} {res}",
   "opt.scribeWisdom": "Gain Fish equal to your Wisdom (max 20)",
   "opt.scribeRoll": "Roll a die, gain that many Fish",
   "opt.barterHalfWisdom": "Gain Fish equal to half your Wisdom (max 40)",
+  "opt.lose": "Lose {n} {res}",
 
   "trade.title": "Propose a trade",
   "trade.hint": "Items and Fish can be traded. Bravery, Wisdom, Victory Points and Victory cards cannot.",
@@ -252,6 +256,11 @@
   "log.tradeProposed": "{p} offers a trade to {t}.",
   "log.tradeDeclined": "{p} declines {t}'s trade.",
   "log.tradeDone": "{p} and {t} complete a trade.",
+  "log.loversAverage": "{p} and {t} average their Fish: {a} and {b}.",
+  "log.redrewVictory": "{p} discards {n} Victory card(s) and draws {n} new one(s).",
+  "log.giftFirst": "{p} picks {t}'s {c} for the Gift Exchange. {t} picks next…",
+  "log.giftSwap": "Gift Exchange: {p} gets {c} from {t}, and {t} gets {d}.",
+  "log.giftFailed": "Gift Exchange: an item changed hands, so nothing is swapped ({p}).",
 
   "err.needTwoPlayers": "You need at least 2 players.",
   "err.noPlayer": "Unknown player.",
@@ -307,6 +316,10 @@
   "ui.chatEmpty": "No messages yet.",
   "ui.beforeRoll": "Before rolling:",
   "ui.useCard": "Use {name}",
+  "stats.title": "Total so far",
+  "stats.saved": "{n} 🐟 saved",
+  "stats.triggers": "triggered {n}×",
+  "ui.hoverCardHint": "Hover to preview, click to open",
   "choice.buy": "bought",
   "choice.or": "took OR",
   "choice.battle": "battled",
@@ -335,5 +348,5 @@
   "crash.reload": "Reload page",
   "crash.leave": "Leave the game",
 
-  "rules.summary": "**Goal:** have the most points at the end. Points = Victory Points earned during play + item bonuses + your **Victory cards**.\n\n**Setup:** everyone starts with 15 🐟 Fish, 0 🦁 Bravery, 0 🦉 Wisdom. Draw 3 Victory cards and keep 2.\n\n**Each round:** everyone draws one card from the main deck at the same time and picks ONE of its two options:\n• **Item** — buy it (pay its cost), *or* take its OR reward.\n• **Battle** — fight (top option), *or* skip it (OR).\n• **Event** — do the top option, *or* take the OR reward.\nWhen everyone has chosen, the next round starts. Press ⏸ Hold if you need more time.\n\n**Slots:** you may hold 1 Weapon and 1 Armor (some cards give extra slots). Buying another replaces the old one. Accessories, Tarot and other items are unlimited.\n\n**Trading:** any time during play you can trade Items and Fish. Bravery, Wisdom, Victory Points and Victory cards can't be traded.\n\n**Halftime:** when the deck runs out the first time, everyone draws 3 Victory cards and discards any 2. The discard pile is shuffled into a new deck.\n\n**End:** when the deck runs out again, there's a final call for trades and card use. Then Victory cards are scored and the winner is crowned!"
+  "rules.summary": "**Goal:** have the most points at the end. Points = Victory Points earned during play + item bonuses + your **Victory cards**.\n\n**Setup:** everyone starts with 25 🐟 Fish, 0 🦁 Bravery, 0 🦉 Wisdom. Draw 3 Victory cards and keep 2.\n\n**Each round:** everyone draws one card from the main deck at the same time and picks ONE of its two options:\n• **Item** — buy it (pay its cost), *or* take its OR reward.\n• **Battle** — fight (top option), *or* skip it (OR).\n• **Event** — do the top option, *or* take the OR reward.\nWhen everyone has chosen, the next round starts. Press ⏸ Hold if you need more time.\n\n**Slots:** you may hold 1 Weapon and 1 Armor (some cards give extra slots). Buying another replaces the old one. Accessories, Tarot and other items are unlimited.\n\n**Trading:** any time during play you can trade Items and Fish. Bravery, Wisdom, Victory Points and Victory cards can't be traded.\n\n**Halftime:** when the deck runs out the first time, everyone draws 3 Victory cards and discards any 2. The discard pile is shuffled into a new deck.\n\n**End:** when the deck runs out again, there's a final call for trades and card use. Then Victory cards are scored and the winner is crowned!"
 }

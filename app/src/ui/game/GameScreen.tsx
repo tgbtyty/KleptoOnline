@@ -4,7 +4,7 @@ import { paymentOptions, pendingDecision, slotCapacity } from '../../engine/engi
 import type { PlayerState } from '../../engine/types';
 import type { GameView } from '../../engine/view';
 import { useSession } from '../../net/session';
-import { CardChip, CardView } from '../CardView';
+import { CardChip, CardHoverName, CardView } from '../CardView';
 import { LangSwitch, Modal, Res, RichText, useFmt } from '../common';
 import { DecisionPanel, RollPanel } from './DecisionPanel';
 import { ActivatableDialog, DiscardDialog, ItemsDialog, StaffPicker, TradeDialog, TradeOffers, VictoryDialog } from './Dialogs';
@@ -433,6 +433,8 @@ function MyBoard({ compact }: { compact: boolean }) {
   const hasStaff = me.items.some((u) => itemDefOf(u).mods?.dice === 'choose');
   const canTrade = view.phase === 'selection' || view.phase === 'final';
   const incoming = view.trades.filter((tr) => tr.to === me.id).length;
+  // Extra Weapon/Armor slots (Tower, Hanged Man, Efficient Carrying): shrink the slot cards so the board still fits.
+  const slotCount = LIMITED_SLOTS.reduce((n, sl) => n + Math.max(slotCapacity(me, sl), me.items.filter((u) => itemDefOf(u).slot === sl).length), 0);
 
   return (
     <div className="my-board" id={`player-${me.id}`} style={{ borderColor: me.color }}>
@@ -470,7 +472,7 @@ function MyBoard({ compact }: { compact: boolean }) {
         </div>
       </div>
       <div className="my-body">
-        <Slots p={me} size={compact ? 'xs' : 'sm'} />
+        <Slots p={me} size={compact || slotCount > 4 ? 'xs' : 'sm'} />
         <div className="other-items">
           <div className="small muted">
             {t('ui.otherItems')} ({others.length})
@@ -564,7 +566,11 @@ function SidePanel() {
                 <div key={l.id}>
                   {newRound && <div className="log-round">— {t('ui.round', { n: l.round })} —</div>}
                   <div className={`log-line ${PHASE_KEYS.has(l.key) ? 'log-phase' : ''}`} style={{ borderLeftColor: color(l.pid) ?? 'transparent' }}>
-                    {rich(l.key, l.params)}
+                    {rich(l.key, l.params, (uid, text, k) => (
+                      <CardHoverName key={k} uid={uid}>
+                        {text}
+                      </CardHoverName>
+                    ))}
                   </div>
                 </div>
               );

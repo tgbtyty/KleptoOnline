@@ -80,6 +80,7 @@ export function createGame(players: NewPlayer[], seed: number, opts: Partial<Gam
     fx: [],
     gambler: {},
     copies: {},
+    stats: {},
     final: null,
     nextId: 1,
   };
@@ -156,6 +157,7 @@ export class Engine {
   rng: Rng;
   constructor(public s: GameState) {
     this.rng = new Rng(s.seed);
+    s.stats ??= {}; // saves from older versions
   }
   commit() {
     this.s.seed = this.rng.seed;
@@ -197,9 +199,11 @@ export class Engine {
   gain(p: PlayerState, res: Resource, n: number, src?: string) {
     n = Math.trunc(n);
     if (n === 0) return;
+    let helmet: string | undefined;
     if (n < 0 && (res === 'bravery' || res === 'wisdom') && this.hasMod(p, 'lossToGain')) {
       n = -n;
-      this.trig(p, this.itemWith(p, 'lossToGain'));
+      helmet = this.itemWith(p, 'lossToGain');
+      this.trig(p, helmet);
     }
     if (res === 'vp' && n > 0) {
       const bonus = Engine.mods(p).reduce((k, m) => k + (m.vpGainBonus ?? 0), 0);
@@ -214,14 +218,33 @@ export class Engine {
     if (delta === 0) return;
     this.fx({ type: 'gain', pid: p.id, res, n: delta });
     this.log(delta > 0 ? 'log.gain' : 'log.lose', { p: `p:${p.id}`, n: Math.abs(delta), r: `r:${res}`, ...(src ? { c: `c:${src}` } : {}) }, p.id);
+    if (src && p.items.includes(src)) this.stat(src, res, delta);
+    if (helmet) this.stat(helmet, res, delta);
+    if (res === 'vp' && delta > 0) {
+      for (const u of p.items) {
+        const w = itemDefOf(u).mods?.vpGainWisdom;
+        if (!w || !p.items.includes(u)) continue;
+        this.trig(p, u);
+        this.gain(p, 'wisdom', w, u);
+      }
+    }
   }
 
-  private itemWith(p: PlayerState, k: keyof Mods): string | undefined {
+  /** Add to an owned item's running totals (shown on the card). */
+  stat(uid: string, key: string, n: number) {
+    if (!n) return;
+    const st = (this.s.stats[uid] ??= {});
+    st[key] = (st[key] ?? 0) + n;
+  }
+
+  itemWith(p: PlayerState, k: keyof Mods): string | undefined {
     return p.items.find((u) => itemDefOf(u).mods?.[k]);
   }
   /** Show a "passive triggered" animation for an item. */
   trig(p: PlayerState, uid?: string) {
-    if (uid) this.fx({ type: 'trigger', pid: p.id, card: uid });
+    if (!uid) return;
+    this.fx({ type: 'trigger', pid: p.id, card: uid });
+    if (p.items.includes(uid)) this.stat(uid, 'triggers', 1);
   }
 
   /* ─────────── numbers & conditions ─────────── */
@@ -252,7 +275,7 @@ export class Engine {
     if ('itemCount' in c) return compare(p.items.length, c.itemCount, c.value);
     if ('tagCount' in c) return compare(tagCount(p, c.tagCount), c.cmp, c.value);
     let v = p[c.stat];
-    if (c.stat === 'bravery' && ctx.isEvent && this.hasMod(p, 'wisdomAsBraveryInEvents')) v = Math.max(v, p.wisdom);
+    if (c.stat === 'bravery' && !c.raw && ctx.isEvent && this.hasMod(p, 'wisdomAsBraveryInEvents')) v = Math.max(v, p.wisdom);
     return compare(v, c.cmp, c.value);
   }
 
@@ -294,6 +317,7 @@ export class Engine {
     if (i < 0) return;
     p.items.splice(i, 1);
     if (toDiscard) {
+      delete this.s.stats[uid];
       this.s.discard.push(uid);
       this.fx({ type: 'discard', pid: p.id, card: uid });
       this.log(reasonKey, { p: `p:${p.id}`, c: `c:${uid}` }, p.id);
@@ -378,15 +402,24 @@ export class Engine {
         if (t.on !== event || !this.matches(t, info)) continue;
         this.trig(p, uid);
         this.log('log.trigger', { p: `p:${p.id}`, c: `c:${uid}` }, p.id);
-        frames.push({ ops: this.triggerOps(p, t), i: 0, src: uid });
+        frames.push({ ops: t.ops, i: 0, src: uid });
+        if (t.stockPayout) {
+          // Stock Ticker: extra Fish on each Stock payout (credited to the Ticker).
+          const bonus = Engine.mods(p).reduce((n, m) => n + (m.stockBonusFish ?? 0), 0);
+          const ticker = this.itemWith(p, 'stockBonusFish');
+          if (bonus) {
+            this.trig(p, ticker);
+            frames.push({ ops: [{ op: 'gain', res: 'fish', n: bonus }], i: 0, src: ticker });
+          }
+        }
       }
     }
     if (!frames.length) return;
+    // frames run last-pushed first: reverse so the first item's effect runs first
     if (r) {
-      // push in reverse so the first item's effect runs first
       for (const f of frames.reverse()) r.frames.push(f);
     } else {
-      this.enqueue(p, { kind: 'trigger', vars: {} }, frames.flatMap((f) => f.ops));
+      p.resolutions.unshift({ id: this.id(), ctx: { kind: 'trigger', vars: {} }, frames: frames.reverse(), pending: null });
     }
   }
 
@@ -397,13 +430,6 @@ export class Engine {
     if (f.minRoll !== undefined && (info.roll ?? 0) < f.minRoll) return false;
     if (f.grog && !info.grog) return false;
     return true;
-  }
-
-  private triggerOps(p: PlayerState, t: Trigger): Op[] {
-    if (!t.stockPayout) return t.ops;
-    const bonus = Engine.mods(p).reduce((n, m) => n + (m.stockBonusFish ?? 0), 0);
-    if (bonus) this.trig(p, this.itemWith(p, 'stockBonusFish'));
-    return bonus ? [...t.ops, { op: 'gain', res: 'fish', n: bonus }] : t.ops;
   }
 
   /* ─────────── resolutions ─────────── */
@@ -543,10 +569,12 @@ export class Engine {
       case 'drawVictory':
         this.drawVictory(p, this.num(p, op.n, ctx));
         return;
-      case 'drawDiscardVictory':
-        this.drawVictory(p, 1);
+      case 'drawDiscardVictory': {
+        const n = op.n ?? 1;
+        this.drawVictory(p, n);
         if (!p.victory.length) return;
-        return { type: 'chooseVictory', reason: 'discard', count: 1, options: [...p.victory] };
+        return { type: 'chooseVictory', reason: 'discard', count: Math.min(n, p.victory.length), options: [...p.victory] };
+      }
       case 'discardOwnItem': {
         const options = p.items.filter((u) => !(op.excludeSelf && u === ctx.card));
         if (!options.length) {
@@ -702,6 +730,7 @@ export class Engine {
 
   completeBuy(p: PlayerState, r: Resolution, uid: string, pay: PaymentOption) {
     this.pay(p, pay);
+    this.creditSavings(p, uid, pay);
     if (p.drawn === uid) p.drawn = null;
     if (pay.kind === 'free' && pay.chariot) this.log('log.chariotUsed', { p: `p:${p.id}` }, p.id);
     this.addItem(p, uid);
@@ -714,6 +743,25 @@ export class Engine {
     r.frames.push({ ops: [{ op: '_fire', event: 'buyItem', tags: d.tags, exclude: uid }], i: 0, src: uid });
     if (d.onPurchase?.length) r.frames.push({ ops: d.onPurchase, i: 0, src: uid });
     r.frames.push({ ops: [{ op: '_fixSlots', newest: uid }], i: 0, src: uid });
+  }
+
+  /** Discount Ticket / Sailor Collar: remember how many Fish they saved. */
+  private creditSavings(p: PlayerState, uid: string, pay: PaymentOption) {
+    const d = itemDefOf(uid);
+    if (d.costUnit === 'vp' || d.cost <= 0) return;
+    if (pay.kind === 'free' && !pay.chariot) {
+      const giver = p.items.find((u) => itemDefOf(u).mods?.freeTags?.some((t) => d.tags.includes(t)));
+      if (giver) {
+        this.trig(p, giver);
+        this.stat(giver, 'saved', d.cost);
+      }
+    } else if (pay.kind === 'fish' && pay.amount < d.cost) {
+      const giver = this.itemWith(p, 'halfOff');
+      if (giver) {
+        this.trig(p, giver);
+        this.stat(giver, 'saved', d.cost - pay.amount);
+      }
+    }
   }
 
   /** Apply the result of a roll (or an automatic win). */
