@@ -1,0 +1,870 @@
+{
+  "brave_warrior": {
+    "name": "Brave Warrior",
+    "text": "[3] Victory Points for each 2 items with the \"Daring\" tag"
+  },
+  "coward": {
+    "name": "Coward",
+    "text": "[30] Victory Points if you have NO items with the \"Daring\" tag"
+  },
+  "stock_maniac": {
+    "name": "Stock Maniac",
+    "text": "[7] Victory Points for each item with the \"Stock\" Tag"
+  },
+  "rich_dad": {
+    "name": "Rich Dad",
+    "text": "[5] Victory Points for each item with the \"Investment\" tag"
+  },
+  "ultimate_gambler": {
+    "name": "Ultimate Gambler",
+    "text": "At the end of the game, roll a dice where the result is X. Roll X dice, gain that many Victory Points."
+  },
+  "fisher_king": {
+    "name": "Fisher King",
+    "text": "If you end the game with more than 80 **Fish,** this card is worth [35] Victory Points"
+  },
+  "fishing_fishing": {
+    "name": "Fishing Fishing",
+    "text": "[1] Victory Point for each 4 **Fish** you have"
+  },
+  "goose": {
+    "name": "Goose",
+    "text": "[40] Victory Points if you end the game with less than 5 **Fish**"
+  },
+  "the_greatest_hero": {
+    "name": "The Greatest Hero",
+    "text": "[30] Victory Points if you end the game with over 100 **Bravery**."
+  },
+  "great_hero": {
+    "name": "Great Hero",
+    "text": "[1] Victory Point for each 7 **Bravery** you have."
+  },
+  "villain": {
+    "name": "Villain",
+    "text": "[35] Victory points if you end the game with less than 8 **Bravery**."
+  },
+  "gaze_upon_the_world": {
+    "name": "Gaze upon the World",
+    "text": "[30] Victory Points if you end the game with more than 35 **Wisdom**."
+  },
+  "sage": {
+    "name": "Sage",
+    "text": "[1] Victory Point for each 3 **Wisdom** you have."
+  },
+  "smooth_brain": {
+    "name": "Smooth Brain",
+    "text": "[35] Victory Points if you have less than 5 **Wisdom**."
+  },
+  "specialist": {
+    "name": "Specialist",
+    "text": "[25] Victory Points if you end the game with the highest **Fish, Bravery, or Wisdom**"
+  },
+  "failist": {
+    "name": "Failist",
+    "text": "[25] Victory Points if you end the game with the lowest **Fish, Bravery, or Wisdom**."
+  },
+  "true_minimalist": {
+    "name": "True Minimalist",
+    "text": "[50] Victory Points if you end the game with NO permanent cards. *except for Victory Cards*"
+  },
+  "zen_garden": {
+    "name": "Zen Garden",
+    "text": "[3] Victory Points for each card with a \"Calm\" tag."
+  },
+  "collector": {
+    "name": "Collector",
+    "text": "[2] Victory Points for each unique tag amongst your cards."
+  },
+  "clone": {
+    "name": "Clone",
+    "text": "Copy one of your other Victory Cards.\n\n(this card can't be copied)"
+  },
+  "parasite": {
+    "name": "Parasite",
+    "text": "Copy one of your opponents' Victory Cards.\n\n(this card can't be copied)"
+  },
+  "champion_of_the_wild_west": {
+    "name": "Champion of the Wild West",
+    "text": "[7] Victory Points for each item you have with the \"Western\" tag."
+  },
+  "sail_the_stars": {
+    "name": "Sail the Stars",
+    "text": "Aquatic items give [1] Victory Point for each tag on it."
+  },
+  "hoarder": {
+    "name": "Hoarder",
+    "text": "[1] Victory Point for each item you have."
+  },
+  "legendary": {
+    "name": "Legendary",
+    "text": "[10] Victory Points for each item you have with the \"Mythical\" tag."
+  },
+  "poetic_epic": {
+    "name": "Poetic Epic",
+    "text": "[3] Victory Points for each item with the \"Adventure\" tag."
+  },
+  "fancy_fancy": {
+    "name": "Fancy Fancy",
+    "text": "[3] Victory Points for each item with the \"Exotic\" tag."
+  },
+  "bundled_up": {
+    "name": "Bundled up",
+    "text": "[5] Victory points for each \"Cozy\" item you have."
+  },
+  "michelin_star": {
+    "name": "Michelin Star",
+    "text": "[8] Victory Points for each item with the \"Food\" tag."
+  },
+  "scholarly_traveler": {
+    "name": "Scholarly Traveler",
+    "text": "If you have 2 \"Book\" Items, your \"Cozy\" Items are worth +[7] Victory Points"
+  },
+  "the_journey": {
+    "name": "The Journey",
+    "text": "[5] Victory Points for each pair of \"Daring\" and \"Adventure\" items you have."
+  },
+  "victory_ception": {
+    "name": "Victory-Ception",
+    "text": "At the end of the game, discard this card and draw 2 Victory Cards"
+  },
+  "sage_of_bahamut": {
+    "name": "Sage of Bahamut",
+    "text": "If you have a \"Hot\" item, your \"Cold\" items are worth +[6] Victory Points"
+  },
+  "sage_of_bolas": {
+    "name": "Sage of Bolas",
+    "text": "If you have a \"Cold\" item, your \"Hot\" items are worth +[6] Victory Points"
+  },
+  "burning_ambition": {
+    "name": "Burning Ambition",
+    "text": "[5] Victory Points for each pair of \"Hot\" and \"Daring\" Items you have."
+  },
+  "absolute_zero": {
+    "name": "Absolute Zero",
+    "text": "[6] Victory Points for each pair of \"Calm\" and \"Cold\" items you have."
+  },
+  "tarot_club": {
+    "name": "Tarot Club",
+    "text": "[3] Victory Points for each \"Tarot\" item you have."
+  },
+  "lord_of_the_mysteries": {
+    "name": "Lord of the Mysteries",
+    "text": "If you have \"The Fool\", your \"Tarot\" items are worth +[9] Victory Points."
+  },
+  "small_is_big": {
+    "name": "Small is Big",
+    "text": "[4] Victory Points for each Small item you have"
+  },
+  "big_is_big": {
+    "name": "Big is Big",
+    "text": "[6] Victory Points for each Large item you have"
+  },
+  "middle_child_syndrome": {
+    "name": "Middle Child Syndrome",
+    "text": "[20] Victory Points if you have 3 Medium Items"
+  },
+  "tunnel_vision": {
+    "name": "Tunnel Vision",
+    "text": "If you have 60+ **Bravery**, your \"Daring\" Items are worth +[2] Victory Points."
+  },
+  "meditation": {
+    "name": "Meditation",
+    "text": "If you have 20+ **Wisdom**, your \"Calm\" Items are worth +[4] Victory Points."
+  },
+  "successful_investing": {
+    "name": "Successful Investing",
+    "text": "If you have 100+ **Fish**, your \"Investment\" Items give [4] Victory Points."
+  },
+  "ying_and_yang": {
+    "name": "Yin and Yang",
+    "text": "[35] Victory Points if you have the same number of \"Hot\" and \"Cold\" items.\n\n(*must have at least 1 of each*)"
+  },
+  "victorious_victories": {
+    "name": "Victorious Victories",
+    "text": "[4] Victory Points for each Victory Card you have."
+  },
+  "overlord": {
+    "name": "Overlord",
+    "text": "[150] Victory Points if you ended the game with the highest **Fish**, **Bravery**, AND **Wisdom**."
+  },
+  "force_multiplier": {
+    "name": "Force Multiplier",
+    "text": "Double your Victory Points earned during the game.\n\n(*this card can't be copied*)"
+  },
+  "unbreakable_shield": {
+    "name": "Unbreakable Shield",
+    "text": "[15] Victory Points for each \"Armor\" item you have."
+  },
+  "unstoppable_spear": {
+    "name": "Unstoppable Spear",
+    "text": "[15] Victory Points for each \"Weapon\" item you have."
+  },
+  "minimalist": {
+    "name": "Minimalist",
+    "text": "[25] Victory Points if you end the game with the least number of items."
+  },
+  "fishy_spear": {
+    "name": "Fishy Spear",
+    "text": "Always win against **Grogs**. (Dice aren't rolled)",
+    "orTitle": "Eat the fish",
+    "orText": "+3 **Fish**"
+  },
+  "fishing_grod": {
+    "name": "Fishing Grod",
+    "text": "When you battle **Grogs**, gain 3 **Fish.** (you don't have to win)",
+    "orTitle": "Eat the fish",
+    "orText": "+3 **Fish**"
+  },
+  "catnip_ball": {
+    "name": "Catnip Ball",
+    "text": "Always win **Spars**. (Dice aren't rolled)",
+    "orTitle": "CATNIP!!!",
+    "orText": "-1 **Wisdom**\n+5 **Fish**"
+  },
+  "stock_ticker": {
+    "name": "Stock Ticker",
+    "text": "Stocks give 2 additional **Fish**.",
+    "orTitle": "YOLO TRADE",
+    "orText": "+2 **Bravery**"
+  },
+  "the_art_of_war": {
+    "name": "The Art of War",
+    "text": "When you battle, gain 1 **Wisdom**. If you win, gain 2 more.",
+    "orTitle": "I was impatient",
+    "orText": "+3 **Fish**"
+  },
+  "hero_blade": {
+    "name": "Hero Blade",
+    "text": "When you win a battle, gain 2 **Victory Points**.",
+    "orTitle": "Sword Stuck",
+    "orText": "+3 **Fish**"
+  },
+  "ascension_blade": {
+    "name": "Ascension Blade",
+    "text": "When you gain a **Victory Point** during the game, gain 1 more.",
+    "orTitle": "Sword Stuck",
+    "orText": "+3 **Fish**"
+  },
+  "ritual_dagger": {
+    "name": "Ritual Dagger",
+    "text": "When you win a battle, gain 6 **Victory Points** and immediately discard an item.",
+    "orTitle": "No cult for me",
+    "orText": "+3 **Fish**"
+  },
+  "discount_ticket": {
+    "name": "Discount Ticket",
+    "text": "All items are half off (rounded up).",
+    "orTitle": "Money",
+    "orText": "+3 **Fish**"
+  },
+  "brass_knuckles": {
+    "name": "Brass Knuckles",
+    "text": "Whenever you battle, gain +2 **Bravery**",
+    "orTitle": "Wash paws",
+    "orText": "+2 **Fish**"
+  },
+  "wise_pen": {
+    "name": "Wise Pen",
+    "text": "Whenever you skip a battle, gain +3 **Wisdom**",
+    "orTitle": "Spill Ink",
+    "orText": "+2 **Fish**"
+  },
+  "mythical_staff": {
+    "name": "Mythical Staff",
+    "text": "Choose what number you roll on dice",
+    "orTitle": "Roar!",
+    "orText": "+2 **Fish**"
+  },
+  "thinking_cap": {
+    "name": "Thinking Cap",
+    "text": "Whenever you roll dice, roll 2 dice, and take the higher one. (The lower one is not counted)",
+    "orTitle": "Don't Think",
+    "orText": "+2 **Bravery**"
+  },
+  "sailor_collar": {
+    "name": "Sailor Collar",
+    "text": "Aquatic Items are free",
+    "orTitle": "Think",
+    "orText": "+2 **Fish**"
+  },
+  "explorer_collar": {
+    "name": "Explorer Collar",
+    "text": "When you buy an Adventure Item, gain 4 **Bravery**",
+    "orTitle": "Think",
+    "orText": "+2 **Fish**"
+  },
+  "exotic_collar": {
+    "name": "Exotic Collar",
+    "text": "Exotic Items give +2 **Victory Points** at the end of the game.",
+    "orTitle": "Think",
+    "orText": "+2 **Fish**"
+  },
+  "brave_collar": {
+    "name": "Brave Collar",
+    "text": "Daring Items can be purchased for 1 **Bravery**",
+    "orTitle": "Think",
+    "orText": "+2 **Fish**"
+  },
+  "peaceful_collar": {
+    "name": "Peaceful Collar",
+    "text": "When you buy a Calm Item, gain +3 **Wisdom**",
+    "orTitle": "Think",
+    "orText": "+2 **Fish**"
+  },
+  "molten_collar": {
+    "name": "Molten Collar",
+    "text": "When you buy a Hot item, gain 4 **Victory Points**",
+    "orTitle": "Think",
+    "orText": "+2 **Fish**"
+  },
+  "frigid_collar": {
+    "name": "Frigid Collar",
+    "text": "When you buy a Cold item, gain 4 **Victory Points**",
+    "orTitle": "Think",
+    "orText": "+2 **Fish**"
+  },
+  "consolation_cloak": {
+    "name": "Consolation Cloak",
+    "text": "When you fail a roll, gain 5 **Fish**",
+    "orTitle": "NOM",
+    "orText": "+2 **Fish**"
+  },
+  "viking_helmet": {
+    "name": "Viking Helmet",
+    "text": "When you lose **Bravery** or **Wisdom** from any source, instead gain that much **Bravery** or **Wisdom**.",
+    "orTitle": "Sail!",
+    "orText": "+2 **Fish**"
+  },
+  "mythical_fairy_wings": {
+    "name": "Mythical Fairy Wings",
+    "text": "Draw and discard a **Victory Card** on purchase",
+    "orTitle": "Fly Around",
+    "orText": "+4 **Fish**"
+  },
+  "towel": {
+    "name": "Towel",
+    "text": "+3 **Victory Points** on purchase",
+    "orTitle": "Take a Bath",
+    "orText": "+2 **Fish**"
+  },
+  "meowjito": {
+    "name": "Meowjito",
+    "text": "*+6* **Bravery** on purchase",
+    "orTitle": "Sell it",
+    "orText": "+2 **Fish**"
+  },
+  "saintly_crown": {
+    "name": "Saintly Crown",
+    "text": "Draw and discard a **Victory Card** on purchase",
+    "orTitle": "Fly Around",
+    "orText": "+4 **Fish**"
+  },
+  "space_stock": {
+    "name": "Space Stock",
+    "text": "Whenever you roll a dice, if you roll a 4 or more: +2 **Fish**",
+    "orTitle": "Naw",
+    "orText": "+2 **Fish**"
+  },
+  "aquatic_small": {
+    "name": "Aquatic Small",
+    "flavor": "Just a small wittle fwish",
+    "orTitle": "Scavenge",
+    "orText": "+2 **Fish**"
+  },
+  "aquatic_medium": {
+    "name": "Aquatic Medium",
+    "text": "+1 **Victory Point** at the end of the game",
+    "flavor": "A slightly bigger fish",
+    "orTitle": "Fly around",
+    "orText": "+2 **Fish**"
+  },
+  "aquatic_large": {
+    "name": "Aquatic Large",
+    "text": "+2 **Victory Points** at the end of the game",
+    "flavor": "BIG ASS FISH",
+    "orTitle": "Eat it NOM",
+    "orText": "+2 **Fish**"
+  },
+  "daring_small": {
+    "name": "Daring Small",
+    "flavor": "Weee!",
+    "orTitle": "Coward!",
+    "orText": "+2 **Fish**"
+  },
+  "daring_medium": {
+    "name": "Daring Medium",
+    "text": "*+4* **Bravery** on purchase",
+    "flavor": "CHARRRRGEEE!",
+    "orTitle": "Coward!",
+    "orText": "+2 **Fish**"
+  },
+  "daring_large": {
+    "name": "Daring Large",
+    "text": "**DOUBLE** your **Bravery** on purchase",
+    "flavor": "What's the point of having 9 lives if you don't use them?",
+    "orTitle": "Coward!",
+    "orText": "+2 **Fish**"
+  },
+  "calm_small": {
+    "name": "Calm Small",
+    "flavor": "A wee wittle nap~",
+    "orTitle": "Forward!",
+    "orText": "+2 **Fish**"
+  },
+  "calm_medium": {
+    "name": "Calm Medium",
+    "text": "+3 **Wisdom** on purchase\n*This is my happy place.*",
+    "orTitle": "Forward!",
+    "orText": "+2 **Fish**"
+  },
+  "calm_large": {
+    "name": "Calm Large",
+    "text": "+7 **Wisdom** on purchase\n*Ah, peace at last.*",
+    "orTitle": "Forward!",
+    "orText": "+2 **Fish**"
+  },
+  "beanie": {
+    "name": "Beanie",
+    "flavor": "What's up beanie!",
+    "orTitle": "Coze up",
+    "orText": "+2 **Fish**"
+  },
+  "cuppa_tea": {
+    "name": "Cuppa Tea",
+    "flavor": "Bri'ish?",
+    "orTitle": "Mitt",
+    "orText": "+2 **Fish**"
+  },
+  "mittens": {
+    "name": "Mittens",
+    "flavor": "Kitt Mitts!",
+    "orTitle": "Mitt",
+    "orText": "+2 **Fish**"
+  },
+  "the_great_catsby": {
+    "name": "The Great Catsby",
+    "text": "**+1 Victory Point** at the end of the game",
+    "orTitle": "Mitt",
+    "orText": "+2 **Fish**"
+  },
+  "a_tale_of_two_kitties": {
+    "name": "A Tale of Two Kitties",
+    "text": "**+1 Victory Point** at the end of the game",
+    "orTitle": "Mitt",
+    "orText": "+2 **Fish**"
+  },
+  "moby_cat": {
+    "name": "Moby Cat",
+    "text": "**+1 Victory Point** at the end of the game",
+    "orTitle": "Mitt",
+    "orText": "+2 **Fish**"
+  },
+  "takoyaki": {
+    "name": "Takoyaki",
+    "text": "Whenever you want: Discard this card, choose what number you roll on your next dice.",
+    "orTitle": "I ate the fish",
+    "orText": "+2 **Fish**"
+  },
+  "cowboy_hat": {
+    "name": "Cowboy Hat",
+    "flavor": "Yeehaw!",
+    "orTitle": "Not yeehaw",
+    "orText": "+2 **Fish**"
+  },
+  "cowboy_boots": {
+    "name": "Cowboy Boots",
+    "flavor": "Yeehaw!",
+    "orTitle": "Not yeehaw",
+    "orText": "+2 **Fish**"
+  },
+  "bandana": {
+    "name": "Bandana",
+    "flavor": "Yeehaw!",
+    "orTitle": "Not yeehaw",
+    "orText": "+2 **Fish**"
+  },
+  "lasso": {
+    "name": "Lasso",
+    "flavor": "Yeehaw!",
+    "orTitle": "Not yeehaw",
+    "orText": "+2 **Fish**"
+  },
+  "peashooter": {
+    "name": "Peashooter",
+    "flavor": "Yeehaw!",
+    "orTitle": "Not yeehaw",
+    "orText": "+2 **Fish**"
+  },
+  "burning_ember": {
+    "name": "Burning Ember",
+    "flavor": "hot hot hot hot hot hot hot",
+    "orTitle": "Chill!",
+    "orText": "+3 **Fish**"
+  },
+  "frozen_tear": {
+    "name": "Frozen Tear",
+    "flavor": "chilly",
+    "orTitle": "Hot!",
+    "orText": "+3 **Fish**"
+  },
+  "mind_shuffle": {
+    "name": "Mind Shuffle",
+    "text": "You can use your **Wisdom** as **Bravery** during events.",
+    "orTitle": "Stay True",
+    "orText": "+2 **Fish**"
+  },
+  "efficient_carrying": {
+    "name": "Efficient Carrying",
+    "text": "You can have an additional **Weapon** and **Armor**.",
+    "orTitle": "Wasted space",
+    "orText": "+2 **Fish**"
+  },
+  "the_fool": {
+    "name": "The Fool",
+    "flavor": "Are you the fool? or am I?",
+    "orTitle": "Draw!",
+    "orText": "+3 **Fish**"
+  },
+  "the_magician": {
+    "name": "The Magician",
+    "text": "Discard this card, take an item from an opponent.\nThen, give them one of your items.",
+    "orTitle": "Fooled!",
+    "orText": "+2 **Fish**"
+  },
+  "the_stars": {
+    "name": "The Stars",
+    "text": "Discard this card, gain 10 **Bravery** and **Wisdom**.",
+    "orTitle": "Not Star!",
+    "orText": "+2 **Fish**"
+  },
+  "the_hierophant": {
+    "name": "The Hierophant",
+    "text": "Discard this card, double your **Wisdom**.",
+    "orTitle": "Not Star!",
+    "orText": "+2 **Fish**"
+  },
+  "the_chariot": {
+    "name": "The Chariot",
+    "text": "Discard this card, the next item you purchase is free.",
+    "orTitle": "Not Star!",
+    "orText": "+2 **Fish**"
+  },
+  "the_emperor": {
+    "name": "The Emperor",
+    "text": "Discard this card, gain 5 **Victory Points**.",
+    "orTitle": "Not Star!",
+    "orText": "+2 **Fish**"
+  },
+  "the_empress": {
+    "name": "The Empress",
+    "text": "Discard this card, Draw and Discard a **Victory Card**.",
+    "orTitle": "Not Star!",
+    "orText": "+2 **Fish**"
+  },
+  "the_hermit": {
+    "name": "The Hermit",
+    "text": "Discard this card, double your **Fish**",
+    "orTitle": "Not Star!",
+    "orText": "+2 **Fish**"
+  },
+  "wheel_of_fortune": {
+    "name": "Wheel of Fortune",
+    "text": "Discard this card, roll 10 dice.",
+    "orTitle": "Not Star!",
+    "orText": "+2 **Fish**"
+  },
+  "strength": {
+    "name": "Strength",
+    "text": "Discard this card, double your **Bravery**",
+    "orTitle": "Not Star!",
+    "orText": "+2 **Fish**"
+  },
+  "the_moon": {
+    "name": "The Moon",
+    "text": "Discard this card, view an opponent's **Victory Cards**.",
+    "orTitle": "Not Star!",
+    "orText": "+2 **Fish**"
+  },
+  "death": {
+    "name": "Death",
+    "text": "Discard this card, discard an opponent's item. (your choice)",
+    "orTitle": "Not Star!",
+    "orText": "+2 **Fish**"
+  },
+  "the_hanged_man": {
+    "name": "The Hanged Man",
+    "text": "While you have this card, you can have an additional **Armor**.",
+    "orTitle": "Not Star!",
+    "orText": "+2 **Fish**"
+  },
+  "temperance": {
+    "name": "Temperance",
+    "text": "Discard this card, gain 2 **Fish** for each item you have. (maximum 50 **Fish**)",
+    "orTitle": "Not Star!",
+    "orText": "+2 **Fish**"
+  },
+  "the_sun": {
+    "name": "The Sun",
+    "text": "Discard this card and an item, draw a **Victory Card**",
+    "orTitle": "Not Star!",
+    "orText": "+2 **Fish**"
+  },
+  "the_high_priestess": {
+    "name": "The High Priestess",
+    "text": "Discard this card, and take 10 **Fish** from each opponent.",
+    "orTitle": "Not Star!",
+    "orText": "+2 **Fish**"
+  },
+  "the_world": {
+    "name": "The World",
+    "text": "Discard this card, draw a **Victory Card** for every 30 **Wisdom** you have.\n(Max: 3)",
+    "orTitle": "Not Star!",
+    "orText": "+2 **Fish**"
+  },
+  "justice": {
+    "name": "Justice",
+    "text": "Discard this card, set your **Bravery** equal to an opponent's.",
+    "orTitle": "Not Star!",
+    "orText": "+2 **Fish**"
+  },
+  "judgement": {
+    "name": "Judgement",
+    "text": "Discard this card, take an item from the Discard Pile. (must be in the 5 most recently discarded cards)",
+    "orTitle": "Not Star!",
+    "orText": "+2 **Fish**"
+  },
+  "the_lovers": {
+    "name": "The Lovers",
+    "text": "Discard this card, distribute 30 **Fish** among the players however you want. (each player must get at least 5 **Fish**)",
+    "orTitle": "Not Star!",
+    "orText": "+2 **Fish**"
+  },
+  "the_tower": {
+    "name": "The Tower",
+    "text": "While you have this card, you can have an additional **Weapon**.",
+    "orTitle": "Not Star!",
+    "orText": "+2 **Fish**"
+  },
+  "the_devil": {
+    "name": "The Devil",
+    "flavor": "What a great deal!*\n*(You can't pay what you don't have)",
+    "orTitle": "Not Star!",
+    "orText": "+2 **Fish**"
+  },
+  "fight_the_grogs": {
+    "name": "Fight the Grogs!",
+    "text": "+1 **Bravery**\nRoll a dice.\n\nIf you roll a 3 or higher:\n+5 **Fish**\nGain 1 **Victory Point** for each 10 **Bravery** you have (maximum 5).",
+    "orTitle": "Run",
+    "orText": "+2 **Fish**"
+  },
+  "grog_battle": {
+    "name": "Grog Battle!",
+    "text": "+1 **Bravery**\nRoll a dice.\n\nIf you roll a 3 or higher:\n+2 **Bravery**\nGain 1 **Victory Point** for each 10 **Bravery** you have (maximum 5).",
+    "orTitle": "Run",
+    "orText": "+2 **Fish**"
+  },
+  "beat_up_some_grogs": {
+    "name": "Beat up some Grogs!",
+    "text": "+1 **Bravery**\nRoll a dice.\n\nIf you roll a 3 or higher:\n+2 **Bravery**\nGain 1 **Victory Point** for each 10 **Bravery** you have (maximum 5).",
+    "orTitle": "Run",
+    "orText": "+2 **Fish**"
+  },
+  "grog_diplomacy": {
+    "name": "Grog \"Diplomacy\"",
+    "text": "+1 **Wisdom**\nRoll a dice.\n\nIf you roll a 3 or higher:\n+1 **Wisdom**\nIf you have 25+ **Wisdom:**\nDraw and Discard a **Victory Card**",
+    "orTitle": "Run",
+    "orText": "+2 **Fish**"
+  },
+  "grog_diplomacy_fish": {
+    "name": "Grog \"Diplomacy\"",
+    "text": "+1 **Wisdom**\nRoll a dice.\n\nIf you roll a 3 or higher:\n+4 **Fish**\nIf you have 25+ **Wisdom:**\nDraw and Discard a **Victory Card**",
+    "orTitle": "Run",
+    "orText": "+2 **Fish**"
+  },
+  "grog_reasoning": {
+    "name": "Grog \"Reasoning\"",
+    "text": "+1 **Wisdom**\nRoll a dice.\n\nIf you roll a 3 or higher:\n+4 **Fish**\nIf you have 25+ **Wisdom:**\nDraw and Discard a **Victory Card**",
+    "orTitle": "Run",
+    "orText": "+2 **Fish**"
+  },
+  "grog_bartering": {
+    "name": "Grog \"Bartering\"",
+    "text": "+1 **Wisdom**\nRoll a dice.\n\nIf you roll a 3 or higher:\n+2 **Fish**\nIf you have 35+ **Wisdom:**\nDraw a **Victory Card**",
+    "orTitle": "Run",
+    "orText": "+2 **Fish**"
+  },
+  "grog_conversation": {
+    "name": "Grog \"Conversation\"",
+    "text": "+1 **Wisdom**\nRoll a dice.\n\nIf you roll a 3 or higher:\n+1 **Wisdom**\nIf you have 10+ **Wisdom:**\n+8 **Fish**",
+    "orTitle": "Run",
+    "orText": "+2 **Fish**"
+  },
+  "grog_hearing": {
+    "name": "Grog \"Hearing\"",
+    "text": "+1 **Wisdom**\nRoll a dice.\n\nIf you roll a 3 or higher:\n+3 **Fish**\nIf you have 35+ **Wisdom:**\nDraw a **Victory Card**",
+    "orTitle": "Run",
+    "orText": "+2 **Fish**"
+  },
+  "battlefield_a": {
+    "name": "Battlefield!",
+    "text": "+1 **Fish**\nRoll a dice.\n\nIf you roll a 2 or higher, choose one:\n+2 **Bravery**\n+1 **Wisdom**\n+4 **Fish**",
+    "orTitle": "Keep it easy",
+    "orText": "+3 **Fish**"
+  },
+  "battlefield_b": {
+    "name": "Battlefield!",
+    "text": "+2 **Fish**\nRoll a dice.\n\nIf you roll a 2 or higher, choose one:\n+2 **Bravery**\n+1 **Wisdom**",
+    "orTitle": "Turn Tail",
+    "orText": "+2 **Wisdom**"
+  },
+  "battlefield_c": {
+    "name": "Battlefield!",
+    "text": "+3 **Fish**\nRoll a dice.\n\nIf you roll a 2 or higher, choose one:\n+1 **Bravery**\n+1 **Wisdom**",
+    "orTitle": "Turn Tail",
+    "orText": "+2 **Wisdom**"
+  },
+  "battlefield_d": {
+    "name": "Battlefield!",
+    "text": "+1 **Fish**\nRoll a dice.\n\nIf you roll a 2 or higher, choose one:\n+3 **Bravery**\n+3 **Wisdom**\n+2 **Fish**",
+    "orTitle": "Turn Tail",
+    "orText": "+1 **Wisdom**"
+  },
+  "battlefield_e": {
+    "name": "Battlefield!",
+    "text": "+7 **Fish**\nRoll a dice.\n\nIf you roll a 2 or higher, choose one:\n-2 **Wisdom**\n-4 **Bravery**",
+    "orTitle": "Turn Tail",
+    "orText": "+1 **Fish**"
+  },
+  "battlefield_f": {
+    "name": "Battlefield!",
+    "text": "+5 **Fish**\nRoll a dice.\n\nIf you roll a 2 or higher, choose one:\n-1 **Wisdom**\n-2 **Bravery**",
+    "orTitle": "Turn Tail",
+    "orText": "+1 **Wisdom**"
+  },
+  "battlefield_g": {
+    "name": "Battlefield!",
+    "text": "+7 **Fish**\n+6 **Bravery**\nRoll a dice.\n\nIf you roll a 2 or higher:\n**Discard an item**",
+    "orTitle": "Turn Tail",
+    "orText": "+1 **Wisdom**"
+  },
+  "battlefield_h": {
+    "name": "Battlefield!",
+    "text": "+7 **Fish**\n+4 **Wisdom**\nRoll a dice.\n\nIf you roll a 2 or higher:\n**Discard an item**",
+    "orTitle": "Turn Tail",
+    "orText": "+1 **Wisdom**"
+  },
+  "battlefield_weapon": {
+    "name": "Battlefield!",
+    "text": "+1 **Fish**\n\nRoll a dice, if you roll a 2 or higher, OR if you have a **Weapon**:\n+3 **Bravery**",
+    "orTitle": "Turn Tail",
+    "orText": "+1 **Wisdom**"
+  },
+  "spar_bravery": {
+    "name": "Spar!",
+    "text": "Choose another player to spar. Each player rolls a dice, the highest one wins. The winner gains +4 **Bravery**.",
+    "orTitle": "Community",
+    "orText": "+1 **Wisdom**"
+  },
+  "spar_fish": {
+    "name": "Spar!",
+    "text": "Choose another player to spar. Each player rolls a dice, the highest one wins. The winner gains +4 **Fish**.",
+    "orTitle": "Community",
+    "orText": "+2 **Wisdom**"
+  },
+  "verbal_spar": {
+    "name": "Verbal Spar!",
+    "text": "Choose another player to spar. Each player rolls a dice, the highest one wins. The winner gains +3 **Wisdom**.",
+    "orTitle": "Smack em",
+    "orText": "+2 **Bravery**"
+  },
+  "extreme_circumstances": {
+    "name": "Extreme Circumstances",
+    "text": "+1 **Bravery**\n+1 **Wisdom**\n\nIf you have 25+ **Wisdom** AND 50+ **Bravery**:\n\n**+10 Victory Points**",
+    "orTitle": "Pull yourself up",
+    "orText": "+2 **Fish**"
+  },
+  "read_the_stars": {
+    "name": "Read the Stars",
+    "text": "+1 **Wisdom**\n\nIf you have 25+ **Wisdom**:\nDraw and Discard a **Victory Card**",
+    "orTitle": "Not smart enough",
+    "orText": "+2 **Fish**"
+  },
+  "scribe_for_the_future": {
+    "name": "Scribe for the Future",
+    "text": "Gain **Fish** equal to your **Wisdom** (Max: 20)\nOr\nRoll a dice, gain **Fish** equal to the roll.",
+    "orTitle": "Take the fish now!",
+    "orText": "+3 **Fish**"
+  },
+  "supreme_barter": {
+    "name": "Supreme Barter",
+    "text": "Discard an **item**.\n\nGain 10 **Fish**.\nOR\nGain **Fish** equal to half your **Wisdom**. (max: 40)",
+    "orTitle": "Grab and Run!",
+    "orText": "+2 **Fish**"
+  },
+  "starcaller": {
+    "name": "Starcaller",
+    "text": "+1 **Wisdom**\n\nIf you have 35+ **Wisdom**:\nDraw a **Victory Card**",
+    "orTitle": "Can't see a star",
+    "orText": "+3 **Fish**"
+  },
+  "darkstar": {
+    "name": "Darkstar",
+    "text": "+1 **Wisdom**\n\nIf you have 45+ **Wisdom**:\n\nDiscard an opponent's item.\n(your choice)",
+    "orTitle": "Not dark enough",
+    "orText": "+2 **Fish**"
+  },
+  "master_tactician": {
+    "name": "Master Tactician",
+    "text": "+1 **Wisdom**\n\nGain **Bravery** equal to your **Wisdom.** (Maximum: 40 **Bravery**)",
+    "orTitle": "Charge!",
+    "orText": "+3 **Fish**"
+  },
+  "kingmaker": {
+    "name": "Kingmaker",
+    "text": "+1 **Wisdom**\n\nIf you have 20+ **Wisdom**:\nGive yourself 6 **Victory Points** and another player 3 **Victory Points**.",
+    "orTitle": "Pawnmaker",
+    "orText": "+2 **Wisdom**"
+  },
+  "resource_conversion": {
+    "name": "Resource Conversion",
+    "text": "+1 **Wisdom**\n\nIf you have 20+ **Wisdom**:\nDiscard an item, gain 10 **Victory Points**",
+    "orTitle": "Hoard- more is more",
+    "orText": "+2 **Fish**"
+  },
+  "epiphany": {
+    "name": "Epiphany",
+    "text": "Roll 1 dice, add that amount to your **Wisdom**. If you have less than 10 **Wisdom**, roll 2 instead.",
+    "orTitle": "Empty Dreams",
+    "orText": "+2 **Fish**"
+  },
+  "college_kid": {
+    "name": "College Kid",
+    "text": "+1 **Wisdom**\n\nIf you have 15+ **Wisdom**:\nIncrease your **Wisdom** by 5\n*Yay college!*",
+    "orTitle": "Go to Jupiter",
+    "orText": "+2 **Bravery**"
+  },
+  "gambit": {
+    "name": "Gambit",
+    "text": "+1 **Wisdom**\n\nIf you have 30+ **Wisdom**:\nGain 20 **Victory Points**.\n-10 **Wisdom**",
+    "orTitle": "Slow and Steady",
+    "orText": "+2 **Fish**"
+  },
+  "fearless_fish": {
+    "name": "Fearless Fish",
+    "text": "+1 **Wisdom**\n\nIf you have 15+ **Wisdom**:\nAdd your **Fish** value to your **Bravery**.",
+    "orTitle": "Fearful Fish",
+    "orText": "+2 **Fish**"
+  },
+  "mentorship": {
+    "name": "Mentorship",
+    "text": "+1 **Wisdom**\n\nIf you have less than 10 **Wisdom**:\n+5 **Wisdom**",
+    "orTitle": "Skip Class",
+    "orText": "+2 **Fish**"
+  },
+  "psychic": {
+    "name": "Psychic",
+    "text": "+1 **Wisdom**\n\nIf you have 20+ **Wisdom**:\nLook at another player's **Victory Cards**",
+    "orTitle": "Not Smart Enough",
+    "orText": "+2 **Fish**"
+  }
+}

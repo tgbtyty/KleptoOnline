@@ -1,0 +1,147 @@
+# Klepto Kitties — Rulings
+
+This page lists every rule decision the digital version makes where the printed cards or the rules are open to more than one reading.
+
+- **Designer decided** means you chose it when asked (December 2026).
+- **Default** means a sensible reading was picked; please check it.
+
+Each ruling names the place to change it if you want a different reading.
+
+---
+
+## 1. Game flow
+
+| # | Ruling | Status |
+|---|--------|--------|
+| 1.1 | Each player starts with 15 Fish, 0 Bravery, 0 Wisdom and 0 Victory Points (VP). The starting Fish can be changed in the lobby's *Game options*. | Spec |
+| 1.2 | Setup: each player draws 3 Victory cards and keeps 2. The 3rd goes back into the Victory deck, which is shuffled once everyone has chosen. | Spec |
+| 1.3 | Each round, every player draws their own card from the shared main deck and chooses one of its two options. Everyone chooses at the same time. | Spec |
+| 1.4 | A card is resolved as soon as its player chooses, including any dice and decisions. The next round starts when every player has chosen, finished resolving and is not on **Hold**. The host can set the short pause between rounds. | Default |
+| 1.5 | If the deck holds fewer cards than there are players at the start of a round, those cards are discarded and the pass ends. | Spec |
+| 1.6 | **Halftime** (after pass 1): everyone draws 3 Victory cards, then discards any 2 of *all* their Victory cards. The discard pile is shuffled to form the deck for pass 2. | Spec |
+| 1.7 | After pass 2 comes the **Final call**: players trade and use cards, then press Ready. Scoring follows. | Spec |
+| 1.8 | Unbought Item cards, played Battle cards and played Event cards go to the discard pile right away. | Default |
+| 1.9 | If the Victory deck runs out, the Victory discard pile is shuffled back in. | Default |
+| 1.10 | **Visibility:** every drawn card, every choice, every die roll and all items are public. Victory cards are hidden from other players until the game ends (The Moon and Psychic reveal them). | Designer decided |
+| 1.11 | Resources never go below 0. A loss that would go below 0 stops at 0. | Default |
+
+## 2. Slots, buying and costs
+
+| # | Ruling | Status |
+|---|--------|--------|
+| 2.1 | Each player has 1 Weapon slot and 1 Armor slot. **Accessory, Tarot and plain items are unlimited.** | Spec / default for Accessory |
+| 2.2 | Buying a Weapon or Armor while the slot is full shows a warning. Confirming sends the *old* item to the discard pile. If you have extra slots, you choose which old item to discard. | Spec |
+| 2.3 | Extra slots: The Tower (+1 Weapon), The Hanged Man (+1 Armor) and Efficient Carrying (+1 Weapon, +1 Armor). Losing one of these cards while over the limit makes you discard down to the limit (your choice). | Default |
+| 2.4 | Price modifiers: "free" effects win outright (Sailor Collar for Aquatic items, cost 0). Otherwise **The Chariot** makes the item free and is used up. Otherwise **Discount Ticket** halves the Fish price, rounded up; it doesn't stack with itself. **Brave Collar** adds the option of paying 1 Bravery instead, for Daring items. When more than one option exists, the player picks. | Designer decided |
+| 2.5 | REQ items (Mind Shuffle, Efficient Carrying) need 30+ Wisdom to buy. The Wisdom is **not** spent. | Default |
+| 2.6 | **The Devil** costs 5 Victory Points (earned in-game VP). It can't be bought with fewer than 5 VP. Spending VP is not "losing" VP. | Default |
+| 2.7 | Spending Bravery to pay a price doesn't count as "losing Bravery", so Viking Helmet doesn't apply. | Default |
+| 2.8 | "When you buy X" triggers (Peaceful, Molten, Frigid and Explorer Collars) fire for items bought **after** the collar. Buying the collar itself doesn't trigger it. Order on purchase: the replaced item is discarded, then the item's own "on purchase" effect, then "when you buy" triggers. | Default |
+| 2.9 | Items gained by trade, The Magician or Judgement are **not** purchases, so on-purchase effects don't trigger. | Default |
+
+## 3. Battles and dice
+
+| # | Ruling | Status |
+|---|--------|--------|
+| 3.1 | Choosing a Battle card's top option means you **battle**. Choosing its OR option means you **skip a battle** (Wise Pen). | Designer decided |
+| 3.2 | You **win** a battle by meeting the roll threshold: 3+ for Grog cards, 2+ for Battlefield, or the higher roll in a Spar. | Designer decided |
+| 3.3 | Battlefield cards that give a reward up front and a **penalty on 2+** are played as printed. On those cards a roll of **1** counts as the win. If you have no item, "Discard an item" does nothing. | Designer decided |
+| 3.4 | **Failing a roll** (Consolation Cloak) means a roll with a requirement ends badly: you miss the threshold, lose the battle (including rolling 2+ on the penalty Battlefields), or lose a Spar. Rolls with no requirement (Epiphany, Wheel of Fortune, Scribe) can't fail. | Designer decided / default detail |
+| 3.5 | Battlefield "if you roll 2 or higher, OR if you have a Weapon": you still roll, so dice triggers fire, but a Weapon wins regardless. | Default |
+| 3.6 | Grog cards ("Diplomacy" etc.): the Wisdom check ("If you have 25+ Wisdom") happens **only on a successful roll**, and it counts the Wisdom just gained from the same card. | Designer decided |
+| 3.7 | "Gain 1 VP for each 10 Bravery (maximum 5)": the maximum is 5 VP **from this card**. Bravery counts after the card's +1. | Default |
+| 3.8 | **Spar:** the challenger picks any opponent. Both roll one die. **Ties are re-rolled.** Both players count as battling (Brass Knuckles, The Art of War), and both players' dice items apply. Catnip Ball always wins unless both players have it, in which case they roll. The winner gets the reward and "win" triggers; the loser gets "failed roll" triggers. If both dice are locked to the same number by Mythical Staffs, the Spar is a draw. | Designer decided |
+| 3.9 | **Mythical Staff:** a 1–6 selector that you can change any time. Every die you roll shows that number. | Designer decided |
+| 3.10 | **Thinking Cap:** each die is rolled twice and the higher result kept. Mythical Staff overrides it, and Takoyaki overrides both for one die. | Designer decided |
+| 3.11 | **Takoyaki:** use it any time you could use cards, including while a "Roll!" prompt is waiting. Pick a number, and your next single die shows it. | Designer decided |
+| 3.12 | Dice items affect every roll you make, including Spar, Wheel of Fortune and end-game Ultimate Gambler. | Designer decided |
+| 3.13 | **Fishy Spear:** Grog battles are won automatically and no dice are rolled. **Fishing Grod:** +3 Fish whenever you battle a Grog card. | Spec |
+| 3.14 | **Grog cards** are the ones with "Grog" in the title: Fight the Grogs, Grog Battle, Beat up some Grogs, and Grog Diplomacy/Reasoning/Bartering/Conversation/Hearing. | Default |
+| 3.15 | **Space Stock** triggers on each individual die of 4+, so each Space Stock you own pays out. **Stock Ticker** adds +2 Fish to every Space Stock payout. | Default |
+
+## 4. Activated cards (Tarot, Takoyaki)
+
+| # | Ruling | Status |
+|---|--------|--------|
+| 4.1 | Usable any time during the Drawing phase (before or after your pick), during Final call, and in response to a "Roll!" prompt. | Designer decided |
+| 4.2 | The Magician and Death target an opponent's **item** only. The Magician then gives that player one of your other items, if you have one. | Designer decided |
+| 4.3 | Wheel of Fortune rolls 10 dice. Each die triggers "whenever you roll" effects; the roll has no other effect. | Designer decided |
+| 4.4 | The Lovers hands out 30 Fish **from the bank**. Every player, including you, gets at least 5. With 7–8 players (where 5 each would exceed 30), the minimum becomes 30 ÷ players, rounded down. | Default |
+| 4.5 | The High Priestess takes up to 10 Fish from each opponent (all they have, if less). | Default |
+| 4.6 | Justice sets your Bravery equal to the chosen opponent's. If that lowers yours, it counts as a loss, so Viking Helmet turns it into a gain. | Designer decided (Viking) |
+| 4.7 | Judgement takes any **item** among the 5 most recent cards in the discard pile, not counting Judgement itself. It can only be used if one is there. | Default |
+| 4.8 | Temperance: 2 Fish per item you hold *after* discarding Temperance (max 50). | Default |
+| 4.9 | The Sun: discard it and one other item to draw a Victory card. It needs another item to be used. | Default |
+| 4.10 | The World: draw 1 Victory card per full 30 Wisdom (max 3). | Default |
+| 4.11 | The Hanged Man and The Tower are passive and stay in play. | Default |
+| 4.12 | The Fool and The Devil have no effect; they matter for their tags (Collector, Lord of the Mysteries, Hot/Cold…). | Default |
+| 4.13 | **The Sun's printed tag "Hold" is treated as "Hot".** | Designer decided |
+
+## 5. Events
+
+| # | Ruling | Status |
+|---|--------|--------|
+| 5.1 | **Mind Shuffle:** when an Event card checks your Bravery, the higher of Bravery and Wisdom is used. Nothing is spent. | Designer decided |
+| 5.2 | Supreme Barter: you must discard an item if you have one. Then choose 10 Fish or half your Wisdom in Fish (rounded down, max 40). | Default |
+| 5.3 | Scribe for the Future: choose Fish = your Wisdom (max 20), or roll a die and gain that many Fish. | Default |
+| 5.4 | Resource Conversion: the 10 VP only comes with discarding an item. With no items, nothing happens. | Default |
+| 5.5 | Kingmaker: +6 VP for you and +3 VP for a player you choose. | Spec |
+| 5.6 | Epiphany: at under 10 Wisdom you roll 2 dice and add the total; otherwise you roll 1. | Spec |
+| 5.7 | Gambit: +20 VP and −10 Wisdom (Viking Helmet turns the −10 into +10). | Default |
+| 5.8 | Fearless Fish: add your current Fish to your Bravery. The Fish isn't spent. | Default |
+
+## 6. Victory Points and scoring
+
+| # | Ruling | Status |
+|---|--------|--------|
+| 6.1 | Final score = VP earned during the game + end-of-game item VP (Aquatic Medium/Large, the books, Exotic Collar) + the value of each Victory card. | Default |
+| 6.2 | **Ascension Blade:** +1 VP per *gain event* (Towel's +3 becomes +4). | Designer decided |
+| 6.3 | **Viking Helmet:** losing Bravery or Wisdom gives that much of the **same** stat instead. | Designer decided |
+| 6.4 | **Force Multiplier:** adds your in-game VP once more, doubling it. Victory card scores and end-of-game item VP are not doubled. | Designer decided |
+| 6.5 | Thresholds are read **literally**: "more than", "over" and "less than" are strict; "N+" is inclusive. | Designer decided |
+| 6.6 | **Pairs** (The Journey, Burning Ambition, Absolute Zero) count the most disjoint pairs. An item with both tags fills either side, but only one. | Designer decided |
+| 6.7 | **Specialist / Failist / Overlord / Minimalist:** ties count. Specialist and Failist need any one of Fish, Bravery or Wisdom; Overlord needs all three. | Designer decided |
+| 6.8 | **Clone / Parasite:** chosen at scoring, with the highest-value target preselected. A copy is scored as if *you* owned the copied card, using your items and stats. They can't copy Clone, Parasite or Force Multiplier. Copying an Ultimate Gambler reuses that card's rolled result. | Designer decided |
+| 6.9 | **Victory-Ception:** at scoring it is discarded and 2 Victory cards are drawn and scored. It chains if another Victory-Ception is drawn. These cards resolve before Ultimate Gambler and before copy choices. | Designer decided |
+| 6.10 | **Ultimate Gambler:** at scoring, roll 1 die for X, then roll X dice; the total is VP. Dice items apply. | Spec |
+| 6.11 | "Items" in Victory cards means **items you own**. Victory cards don't count as items. Zen Garden's "each card with a Calm tag" also counts items only. | Default |
+| 6.12 | **Collector:** counts unique tags across your items, including Weapon, Armor, Accessory and Tarot. | Default |
+| 6.13 | **Small / Medium / Large** come from the item name (Aquatic, Daring and Calm Small/Medium/Large). Middle Child Syndrome needs **at least** 3 Medium items. | Default |
+| 6.14 | Scholarly Traveler needs **at least** 2 Book items. Then each Cozy item scores +7. | Default |
+| 6.15 | Sail the Stars: each Aquatic item scores 1 VP per tag it has, **including** Aquatic. | Default |
+| 6.16 | Yin and Yang: same number of Hot and Cold items, at least 1 of each. An item tagged both Hot and Cold (Meowjito, The Magician, The Fool…) counts on both sides. | Default |
+| 6.17 | Victorious Victories counts every Victory card you hold, itself included. | Default |
+| 6.18 | True Minimalist: no items at all. | Default |
+| 6.19 | Lord of the Mysteries: needs **The Fool** in your items. | Spec |
+| 6.20 | Cards count themselves: Exotic Collar is an Exotic item for its own bonus. A single item tagged both Hot and Cold satisfies Sage of Bahamut's and Sage of Bolas's "if you have a Hot/Cold item". | Default |
+| 6.21 | Losing a Spar to Catnip Ball still counts as a failed roll for Consolation Cloak, even though no dice were rolled. | Default |
+
+## 7. Trading
+
+| # | Ruling | Status |
+|---|--------|--------|
+| 7.1 | Items and Fish can be traded. Bravery, Wisdom, in-game VP and Victory cards cannot. | Designer decided |
+| 7.2 | Trades can happen during the Drawing phase and the Final call. An offer is checked again when it is accepted, and offers that become impossible are removed. | Default |
+| 7.3 | Getting a Weapon or Armor by trade while your slot is full makes you discard down to the limit (your choice). | Default |
+
+## 8. Text corrections (shown text only, rules unchanged)
+
+- "Choose another to player to spar" → "Choose another player to spar".
+- "Gain Fish equal to your half your Wisdom" → "…equal to half your Wisdom".
+- "Ah, peace at least." → "Ah, peace at last."
+- "draw Victory Card for every 30 Wisdom" → "draw a Victory Card for every 30 Wisdom".
+- Death: "discard an opponents' card" → "discard an opponent's item".
+- "Ying and Yang" → "Yin and Yang".
+- The third "Grog 'Diplomacy'" card (`grog_diplomacy_fish`) has the same effect as Grog "Reasoning" but keeps its printed title. Rename it in `src/cards/locales/*.json` if that's a typo.
+- Several OR titles say "Mitt" (Cuppa Tea, the books). These are kept as printed.
+
+## Open questions for the designer
+
+These have a default in place, but you may want a different answer:
+
+1. Should "Draw and Discard a Victory Card" let you keep the drawn card? Currently yes: you draw 1, then discard any 1, which may be an old one.
+2. Should Accessories be limited, like Weapon and Armor? Currently unlimited.
+3. Should the Spar reward also go to the *defender* if they win? Currently yes: whoever wins gets it.
+4. Are Battlefield cards that "Discard an item" on 2+ too punishing? It is rolled as printed.
+5. When someone challenges *you* to a Spar, your die is rolled automatically; you get no "Roll!" prompt. Your Mythical Staff setting and a Takoyaki you already used still apply. Should the defender get their own prompt, so they can react with Takoyaki? That would pause the challenger until the defender clicks.
+6. The round counter keeps counting through pass 2 (e.g. "Pass 2/2 · Round 83"). Should it restart at 1 each pass?

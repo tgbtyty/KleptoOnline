@@ -1,0 +1,18 @@
+{
+  "name": "klepto-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Room + relay server for Klepto Kitties (also serves the built web app).",
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

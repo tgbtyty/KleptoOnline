@@ -1,0 +1,32 @@
+# systemd unit for the Klepto Kitties server.
+# Install:  sudo cp deploy/klepto.service /etc/systemd/system/klepto.service
+#           sudo systemctl daemon-reload && sudo systemctl enable --now klepto
+# Assumes the project lives in /opt/klepto and is owned by the "klepto" user.
+# If you put it somewhere else, change WorkingDirectory, ExecStart and STATIC_DIR.
+
+[Unit]
+Description=Klepto Kitties game server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=klepto
+Group=klepto
+WorkingDirectory=/opt/klepto/server
+ExecStart=/usr/bin/node /opt/klepto/server/server.js
+Environment=NODE_ENV=production
+Environment=PORT=8080
+Environment=STATIC_DIR=/opt/klepto/app/dist
+Restart=always
+RestartSec=2
+
+# Light sandboxing: the server only needs to read its own files.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/opt/klepto
+
+[Install]
+WantedBy=multi-user.target

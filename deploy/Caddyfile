@@ -1,0 +1,19 @@
+# Caddy config for Klepto Kitties.
+# Copy to /etc/caddy/Caddyfile, replace the domain, then: sudo systemctl reload caddy
+#
+# Caddy gets and renews a free HTTPS certificate automatically, as long as your
+# domain's DNS "A" record points at this droplet's IP and ports 80/443 are open.
+# WebSockets (/ws) are proxied automatically - no extra config needed.
+
+kitties.example.com {
+	encode zstd gzip
+	reverse_proxy localhost:8080
+}
+
+# --- No domain yet? Use this block INSTEAD of the one above. ---
+# Plain HTTP on the droplet's IP address (works, but no padlock / no TLS):
+#
+# :80 {
+# 	encode zstd gzip
+# 	reverse_proxy localhost:8080
+# }

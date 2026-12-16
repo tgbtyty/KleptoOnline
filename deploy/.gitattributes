@@ -1,0 +1,4 @@
+# Keep Unix line endings so scripts/configs work on the Linux droplet
+*.sh text eol=lf
+Caddyfile text eol=lf
+*.service text eol=lf
