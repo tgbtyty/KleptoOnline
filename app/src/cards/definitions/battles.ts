@@ -7,7 +7,7 @@ import type { BattleDef, Op, Resource } from '../types';
  */
 
 const gain = (res: Resource, n: number): Op => ({ op: 'gain', res, n });
-const battle = (d: Omit<BattleDef, 'kind' | 'count'>): BattleDef => ({ kind: 'battle', count: d.prints?.length ?? 1, ...d });
+const battle = (d: Omit<BattleDef, 'kind' | 'count'> & { count?: number }): BattleDef => ({ kind: 'battle', count: d.prints?.length ?? 1, ...d });
 
 /** "Gain 1 Victory Point for each 10 Bravery you have (maximum 5)." */
 const vpPer10Bravery: Op = { op: 'gain', res: 'vp', n: { of: 'bravery', div: 10, max: 5 } };
@@ -20,9 +20,9 @@ const grogFight = (id: string, prints: string[], reward: Op[]): BattleDef =>
     orOps: run,
   });
 
-const grogTalk = (id: string, prints: string[], reward: Op[], wisdomAtLeast: number, bonus: Op[]): BattleDef =>
+const grogTalk = (id: string, prints: string[], reward: Op[], wisdomAtLeast: number, bonus: Op[], count?: number): BattleDef =>
   battle({
-    id, prints, grog: true,
+    id, prints, grog: true, ...(count ? { count } : {}),
     ops: [
       gain('wisdom', 1),
       {
@@ -46,7 +46,8 @@ export const BATTLE_CARDS: BattleDef[] = [
   grogFight('grog_battle', ['p15_c5', 'p15_c6'], [gain('bravery', 2)]),
   grogFight('beat_up_some_grogs', ['p15_c7', 'p15_c8', 'p15_c9', 'p16_c1'], [gain('bravery', 2)]),
 
-  grogTalk('grog_diplomacy', ['p16_c2', 'p16_c3'], [gain('wisdom', 1)], 25, [{ op: 'drawDiscardVictory' }]),
+  // Printed twice; one copy removed in the 2026-12-16 pass to make room for a second Curiosity.
+  grogTalk('grog_diplomacy', ['p16_c2', 'p16_c3'], [gain('wisdom', 1)], 25, [{ op: 'drawDiscardVictory' }], 1),
   // Printed with the same title as grog_diplomacy but the same effect as grog_reasoning.
   grogTalk('grog_diplomacy_fish', ['p16_c4'], [gain('fish', 4)], 25, [{ op: 'drawDiscardVictory' }]),
   grogTalk('grog_reasoning', ['p16_c5'], [gain('fish', 4)], 25, [{ op: 'drawDiscardVictory' }]),

@@ -381,3 +381,21 @@ button.chip { cursor: pointer; }
 .hover-card-name { cursor: help; text-decoration: underline dotted; text-underline-offset: 2px; }
 .hover-card-name:hover { color: var(--accent); }
 .card-hover { position: fixed; z-index: 200; pointer-events: none; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35)); animation: deal 0.12s ease-out; }
+
+/* Spar challenge: banner for the defender, both panels shake */
+.banner.spar { color: #b5482b; font-size: 2rem; animation: sparIn 1.3s ease-out forwards; white-space: nowrap; }
+@keyframes sparIn {
+  0% { transform: translateX(-50%) scale(0.6); opacity: 0; }
+  15% { transform: translateX(-50%) scale(1.08); opacity: 1; }
+  25% { transform: translateX(-50%) scale(1); }
+  80% { opacity: 1; }
+  100% { transform: translateX(-50%) scale(1); opacity: 0; }
+}
+.clash { animation: clash 0.6s ease-in-out; }
+@keyframes clash {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) rotate(-0.6deg); }
+  40% { transform: translateX(6px) rotate(0.6deg); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}

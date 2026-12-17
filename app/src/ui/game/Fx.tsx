@@ -4,6 +4,7 @@
  *  - gain: floating "+3 🐟" over the player's panel
  *  - trigger: the item glows (CardView reads useFx().glow)
  *  - battle: WIN / LOSE banner
+ *  - spar: "X challenges you!" banner for the defender; both panels shake
  *  - buy / discard / victoryDraw: small floating notes
  */
 import { useEffect, useRef } from 'react';
@@ -26,6 +27,17 @@ interface FxStore {
 export const useFx = create<FxStore>(() => ({ glow: {}, floats: [], dice: [], banners: [] }));
 
 const later = (ms: number, fn: () => void) => window.setTimeout(fn, ms);
+const SPAR_LEAD = 1100;
+
+/** Briefly add a CSS class to a player's panel. */
+function flashPanel(pid: string, cls: string, ms: number) {
+  const el = document.getElementById(`player-${pid}`);
+  if (!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth; // restart the animation
+  el.classList.add(cls);
+  later(ms, () => el.classList.remove(cls));
+}
 
 export function FxDriver() {
   const view = useSession((s) => s.view);
@@ -42,13 +54,18 @@ export function FxDriver() {
     }
     if (!fresh.length) return;
     lastId.current = fresh[fresh.length - 1].id;
-    fresh.forEach((f, i) => later(i * 120, () => play(f, view.me, t)));
+    // A Spar against you plays its challenge banner first, then the dice.
+    let extra = 0;
+    fresh.forEach((f, i) => {
+      later(i * 120 + extra, () => play(f, view.me, t));
+      if (f.type === 'spar' && f.target === view.me) extra += SPAR_LEAD;
+    });
   }, [view, t]);
 
   return <FxLayer />;
 }
 
-function play(f: Fx, me: string, t: (k: string) => string) {
+function play(f: Fx, me: string, t: (k: string, params?: Record<string, string | number>) => string) {
   const st = useFx.getState;
   switch (f.type) {
     case 'dice': {
@@ -82,6 +99,16 @@ function play(f: Fx, me: string, t: (k: string) => string) {
         useFx.setState({ banners: [...st().banners, b] });
         later(1500, () => useFx.setState({ banners: st().banners.filter((x) => x.id !== b.id) }));
       });
+      return;
+    }
+    case 'spar': {
+      flashPanel(f.pid, 'clash', 700);
+      flashPanel(f.target, 'clash', 700);
+      if (f.target !== me) return;
+      const name = useSession.getState().view?.players.find((p) => p.id === f.pid)?.name ?? '';
+      const b: Banner = { id: f.id, text: t('fx.sparChallenge', { p: name }), cls: 'spar' };
+      useFx.setState({ banners: [...st().banners, b] });
+      later(SPAR_LEAD + 200, () => useFx.setState({ banners: st().banners.filter((x) => x.id !== b.id) }));
       return;
     }
     case 'buy':

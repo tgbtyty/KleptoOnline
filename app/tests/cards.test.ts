@@ -43,6 +43,7 @@ function parseGains(text: string): Op[] {
  * after the print have no `prints` and are not audited against it.
  */
 const SINCE_PRINT = {
+  count: { grog_diplomacy: 1 } as Record<string, number>,
   cost: { the_magician: 15, the_moon: 5, the_sun: 13 } as Record<string, number>,
   addedTags: { stock_ticker: ['Stock'], takoyaki: ['Hot'] } as Record<string, string[]>,
   victoryVp: {
@@ -57,7 +58,7 @@ describe('data audit vs printed cards', () => {
     const used = ALL_CARDS.flatMap((c) => c.prints ?? []);
     expect(new Set(used).size).toBe(used.length);
     expect([...used].sort()).toEqual(PRINTED.map((c) => c.id).sort());
-    for (const c of ALL_CARDS) if (c.prints) expect(c.prints.length, c.id).toBe(c.count);
+    for (const c of ALL_CARDS) if (c.prints) expect(SINCE_PRINT.count[c.id] ?? c.prints.length, c.id).toBe(c.count);
     expect(ALL_CARDS.length).toBe(164);
     expect(ALL_CARDS.filter((c) => !c.prints).map((c) => c.id).sort()).toEqual(['calico_elephant_gift_exchange', 'curiosity', 'meows_mindblower']);
   });

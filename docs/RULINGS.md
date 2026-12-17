@@ -29,7 +29,7 @@ Each ruling names the place to change it if you want a different reading.
 
 | # | Ruling | Status |
 |---|--------|--------|
-| 2.1 | Each player has 1 Weapon slot and 1 Armor slot. **Accessory, Tarot and plain items are unlimited.** | Spec / default for Accessory |
+| 2.1 | Each player has 1 Weapon slot and 1 Armor slot. **Accessory, Tarot and plain items are unlimited.** | Spec / Designer decided |
 | 2.2 | Buying a Weapon or Armor while the slot is full shows a warning. Confirming sends the *old* item to the discard pile. If you have extra slots, you choose which old item to discard. | Spec |
 | 2.3 | Extra slots: The Tower (+1 Weapon), The Hanged Man (+1 Armor) and Efficient Carrying (+1 Weapon, +1 Armor). Losing one of these cards while over the limit makes you discard down to the limit (your choice). | Default |
 | 2.4 | Price modifiers: "free" effects win outright (Sailor Collar for Aquatic items, cost 0). Otherwise **The Chariot** makes the item free and is used up. Otherwise **Discount Ticket** halves the Fish price, rounded up; it doesn't stack with itself. **Brave Collar** adds the option of paying 1 Bravery instead, for Daring items. When more than one option exists, the player picks. | Designer decided |
@@ -45,12 +45,12 @@ Each ruling names the place to change it if you want a different reading.
 |---|--------|--------|
 | 3.1 | Choosing a Battle card's top option means you **battle**. Choosing its OR option means you **skip a battle** (Wise Pen). | Designer decided |
 | 3.2 | You **win** a battle by meeting the roll threshold: 3+ for Grog cards, 2+ for Battlefield, or the higher roll in a Spar. | Designer decided |
-| 3.3 | Battlefield cards that give a reward up front and a **penalty on 2+** are played as printed. On those cards a roll of **1** counts as the win. If you have no item, "Discard an item" does nothing. | Designer decided |
+| 3.3 | Battlefield cards that give a reward up front and a **penalty on 2+** are played as printed (confirmed in the 2026-12-16 pass). On those cards a roll of **1** counts as the win. If you have no item, "Discard an item" does nothing. | Designer decided |
 | 3.4 | **Failing a roll** (Consolation Cloak) means a roll with a requirement ends badly: you miss the threshold, lose the battle (including rolling 2+ on the penalty Battlefields), or lose a Spar. Rolls with no requirement (Epiphany, Wheel of Fortune, Scribe) can't fail. | Designer decided / default detail |
 | 3.5 | Battlefield "if you roll 2 or higher, OR if you have a Weapon": you still roll, so dice triggers fire, but a Weapon wins regardless. | Default |
 | 3.6 | Grog cards ("Diplomacy" etc.): the Wisdom check ("If you have 25+ Wisdom") happens **only on a successful roll**, and it counts the Wisdom just gained from the same card. | Designer decided |
 | 3.7 | "Gain 1 VP for each 10 Bravery (maximum 5)": the maximum is 5 VP **from this card**. Bravery counts after the card's +1. | Default |
-| 3.8 | **Spar:** the challenger picks any opponent. Both roll one die. **Ties are re-rolled.** Both players count as battling (Brass Knuckles, The Art of War), and both players' dice items apply. Catnip Ball always wins unless both players have it, in which case they roll. The winner gets the reward and "win" triggers; the loser gets "failed roll" triggers. If both dice are locked to the same number by Mythical Staffs, the Spar is a draw. | Designer decided |
+| 3.8 | **Spar:** the challenger picks any opponent. Both roll one die. **Ties are re-rolled.** Both players count as battling (Brass Knuckles, The Art of War), and both players' dice items apply. Catnip Ball always wins unless both players have it, in which case they roll. The winner gets the reward and "win" triggers; the loser gets "failed roll" triggers. If both dice are locked to the same number by Mythical Staffs, the Spar is a draw. The defender's die is rolled automatically (no prompt); they see a short "challenges you to a Spar!" animation before the dice. | Designer decided |
 | 3.9 | **Mythical Staff:** a 1–6 selector that you can change any time. Every die you roll shows that number. | Designer decided |
 | 3.10 | **Thinking Cap:** each die is rolled twice and the higher result kept. Mythical Staff overrides it, and Takoyaki overrides both for one die. | Designer decided |
 | 3.11 | **Takoyaki:** use it any time you could use cards, including while a "Roll!" prompt is waiting. Pick a number, and your next single die shows it. | Designer decided |
@@ -144,23 +144,20 @@ The designer changed these numbers and cards after the DEC 2026 print. The print
 | 9.1 | Victory cards: Collector 2 VP per 3 unique tags (full sets only). Brave Warrior 2 per Daring item. Fisher King 50 VP at 100+ Fish. Goose 35. Greatest Hero 50 VP at 200+ Bravery. Villain 50. Smooth Brain 45. Hoarder 3 per 2 items. Legendary 15 per Mythical. The Journey, Burning Ambition and Absolute Zero 7 per pair. Lord of the Mysteries +8. Tunnel Vision 150+ Bravery, +4. Meditation 50+ Wisdom. Successful Investing 120+ Fish. Victorious Victories 5 each. Overlord 500. "100+", "200+" and similar thresholds are inclusive. | Designer decided |
 | 9.2 | Tarot: The Empress draws 2 Victory cards, then discards any 2. The Emperor gives 10 VP. Temperance gives 3 Fish per item, still max 50. The Sun costs 13, The Moon 5, The Magician 15. | Designer decided |
 | 9.3 | Judgement: Event cards don't count toward the 5 most recent discards. Battles and items do. | Designer decided |
-| 9.4 | The Lovers (rework): choose another player; you both end up with the average of your Fish. If the total is odd, the player who used the card gets the extra Fish. | Designer decided / odd-Fish rounding is a default |
+| 9.4 | The Lovers (rework): choose another player; you both end up with the average of your Fish. If the total is odd, the player who used the card gets the extra Fish. | Designer decided |
 | 9.5 | Ascension Blade (rework): whenever you gain VP during the game, also gain 3 Wisdom (once per gain, whatever its size). | Designer decided |
 | 9.6 | Explorer Collar (rework): buying an Adventure item gives 2 VP. Peaceful Collar gives 4 Wisdom. Takoyaki has the Hot tag. | Designer decided |
-| 9.7 | New event **Curiosity**: discard all your Victory cards, then draw that many. You draw first and discard after, so a reshuffle can't give the same cards back. OR: +4 Fish. One copy. | Designer decided / order is a default |
+| 9.7 | New event **Curiosity**: discard all your Victory cards, then draw that many. You draw first and discard after, so a reshuffle can't give the same cards back. OR: +4 Fish. **Two copies.** | Designer decided / order is a default |
 | 9.8 | New event **Meow's Mindblower**: with at least 10 Wisdom or 10 Bravery, lose 10 of one (you choose if both qualify), then +20 Fish. Otherwise nothing happens. Mind Shuffle does *not* let you choose to lose Bravery you don't have. A Viking Helmet turns the loss into a gain, as usual. OR: +1 Bravery, +1 Wisdom. One copy. | Designer decided / Mind Shuffle is a default |
-| 9.9 | New event **Calico Elephant Gift Exchange**: you pick an item X from another player B. B then picks an item Y from any player except themselves (you included). X and Y swap: B gets Y, its owner gets X. If either item changes hands before the swap, nothing happens. If nobody else has items, nothing happens. OR: +5 Fish, -1 Bravery. One copy. | Designer decided / details are defaults |
+| 9.9 | New event **Calico Elephant Gift Exchange**: you pick an item X from another player B. B then picks an item Y from any player except themselves (you included). X and Y swap: B gets Y, its owner gets X. A can't pick their own item first. If either item changes hands before the swap, nothing happens. If nobody else has items, nothing happens. OR: +5 Fish, -1 Bravery. One copy. | Designer decided / change-hands detail is a default |
 | 9.10 | Items show running totals ("Total so far") while you own them: the resources they produced, the Fish they saved (Discount Ticket, Sailor Collar) and how often they triggered. Totals stay with the item through trades and are reset when it is discarded. | Designer decided |
+| 9.11 | Grog "Diplomacy" (`grog_diplomacy`, +1 Wisdom version) has **one** copy in the deck instead of the two printed, balancing Curiosity's second copy. The main deck stays at 165 cards. | Designer decided |
+| 9.12 | "Draw and Discard a Victory Card" (and The Empress's 2-and-2) is a cycle: you may keep the new card(s) and discard old ones. | Designer decided |
 
 ## Open questions for the designer
 
-These have a default in place, but you may want a different answer:
+Answered on 2026-12-16 (recorded above): Draw-and-Discard is a cycle (9.12), Accessories stay unlimited (2.1), the Spar defender keeps the reward when they win (3.8), the 2+ penalty Battlefields stay (3.3), the defender gets an animation instead of a prompt (3.8), Curiosity has 2 copies and Grog "Diplomacy" 1 (9.7, 9.11), and Gift Exchange's first pick must be another player's item (9.9).
 
-1. (Also applies to The Empress's 2-and-2.) Should "Draw and Discard a Victory Card" let you keep the drawn card? Currently yes: you draw 1, then discard any 1, which may be an old one.
-2. Should Accessories be limited, like Weapon and Armor? Currently unlimited.
-3. Should the Spar reward also go to the *defender* if they win? Currently yes: whoever wins gets it.
-4. Are Battlefield cards that "Discard an item" on 2+ too punishing? It is rolled as printed.
-5. When someone challenges *you* to a Spar, your die is rolled automatically; you get no "Roll!" prompt. Your Mythical Staff setting and a Takoyaki you already used still apply. Should the defender get their own prompt, so they can react with Takoyaki? That would pause the challenger until the defender clicks.
-6. The round counter keeps counting through pass 2 (e.g. "Pass 2/2 · Round 83"). Should it restart at 1 each pass?
-7. The three new events have one copy each. Should there be more?
-8. Gift Exchange: should the starting player be allowed to pick one of their *own* items first? Currently it must be another player's.
+Still open:
+
+1. The round counter keeps counting through pass 2 (e.g. "Pass 2/2 · Round 83"). Should it restart at 1 each pass? (Left as is for now.)

@@ -192,6 +192,7 @@
 
   "fx.win": "WIN!",
   "fx.lose": "Ouch…",
+  "fx.sparChallenge": "⚔ {p} challenges you to a Spar!",
   "fx.bought": "bought",
   "fx.discarded": "discarded",
 

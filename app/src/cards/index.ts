@@ -77,7 +77,8 @@ export function validateCards(): string[] {
   for (const c of ALL_CARDS) {
     if (!/^[a-z0-9_]+$/.test(c.id)) problems.push(`${c.id}: id must be snake_case`);
     if (c.count < 0) problems.push(`${c.id}: negative count`);
-    if (c.prints && c.prints.length !== c.count) problems.push(`${c.id}: prints (${c.prints.length}) != count (${c.count})`);
+    // Copies may be removed after the print (Grog "Diplomacy"), never added beyond it.
+    if (c.prints && c.count > c.prints.length) problems.push(`${c.id}: count (${c.count}) > prints (${c.prints.length})`);
     if (c.kind === 'item') {
       if (c.slot && c.slot !== 'Tarot' && !c.tags.includes(c.slot)) problems.push(`${c.id}: slot ${c.slot} not in tags`);
     }

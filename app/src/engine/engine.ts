@@ -909,6 +909,7 @@ export class Engine {
 
   resolveSpar(p: PlayerState, r: Resolution, f: Frame, oppId: string, reward: Op[]) {
     const q = this.player(oppId);
+    this.fx({ type: 'spar', pid: p.id, target: q.id });
     // Both players battle.
     this.fire(q, 'battle', {});
     const autoP = this.hasMod(p, 'autoWinSpar');

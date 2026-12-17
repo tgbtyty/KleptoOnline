@@ -3,7 +3,7 @@ import type { EventDef, Op, Resource } from '../types';
 /** EVENT cards (main deck). Mind Shuffle affects Bravery checks on these cards. */
 
 const gain = (res: Resource, n: number): Op => ({ op: 'gain', res, n });
-const event = (d: Omit<EventDef, 'kind' | 'count'>): EventDef => ({ kind: 'event', count: d.prints?.length ?? 1, ...d });
+const event = (d: Omit<EventDef, 'kind' | 'count'> & { count?: number }): EventDef => ({ kind: 'event', count: d.prints?.length ?? 1, ...d });
 const wisdomAtLeast = (value: number, then: Op[]): Op => ({ op: 'if', cond: { stat: 'wisdom', cmp: '>=', value }, then });
 
 export const EVENT_CARDS: EventDef[] = [
@@ -77,7 +77,7 @@ export const EVENT_CARDS: EventDef[] = [
     orOps: [gain('fish', 2)] }),
 
   /* ───────── added after the DEC 2026 print (no printed card yet) ───────── */
-  event({ id: 'curiosity',
+  event({ id: 'curiosity', count: 2,
     ops: [{ op: 'custom', fn: 'redrawVictory' }],
     orOps: [gain('fish', 4)] }),
   event({ id: 'meows_mindblower',

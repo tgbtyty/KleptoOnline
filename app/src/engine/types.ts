@@ -137,7 +137,9 @@ export type Fx =
   | { id: number; type: 'buy'; pid: string; card: string }
   | { id: number; type: 'discard'; pid: string; card: string }
   | { id: number; type: 'battle'; pid: string; won: boolean; card?: string }
-  | { id: number; type: 'victoryDraw'; pid: string; n: number };
+  | { id: number; type: 'victoryDraw'; pid: string; n: number }
+  /** a Spar starts: pid challenged target (the target's die is rolled for them) */
+  | { id: number; type: 'spar'; pid: string; target: string };
 
 export interface ScoreLine {
   source: string; // card uid, or 'vp' / 'items'
