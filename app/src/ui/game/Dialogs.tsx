@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { canActivate } from '../../engine/engine';
 import { victoryValue } from '../../engine/scoring';
-import { defIdOf, itemDefOf, victoryDefOf } from '../../cards';
+import { defIdOf, defOf, itemDefOf, victoryDefOf } from '../../cards';
 import { useSession } from '../../net/session';
-import { CardView } from '../CardView';
+import { CardView, HoverCard } from '../CardView';
 import { Modal, RES_ICON, useFmt } from '../common';
 import { asState, useMe, useView } from './hooks';
 import { Die } from './Fx';
@@ -107,10 +107,21 @@ export function VictoryDialog({ onClose }: { onClose: () => void }) {
 export function DiscardDialog({ onClose }: { onClose: () => void }) {
   const view = useView();
   const { t } = useFmt();
-  const cards = [...view.discard].reverse();
+  const [tab, setTab] = useState<'all' | 'items' | 'events'>('all');
+  const all = [...view.discard].reverse();
+  const isItem = (u: string) => defOf(u).kind === 'item';
+  const tabs = { all, items: all.filter(isItem), events: all.filter((u) => !isItem(u)) };
+  const cards = tabs[tab];
   return (
-    <Modal title={`🗑 ${t('ui.discardPile')} (${cards.length})`} onClose={onClose} wide>
+    <Modal title={`🗑 ${t('ui.discardPile')} (${all.length})`} onClose={onClose} wide>
       <p className="muted small">{t('ui.discardHint')}</p>
+      <div className="cb-tabs">
+        {(['all', 'items', 'events'] as const).map((k) => (
+          <button key={k} className={tab === k ? 'primary' : ''} onClick={() => setTab(k)}>
+            {t(`discardTab.${k}`)} ({tabs[k].length})
+          </button>
+        ))}
+      </div>
       {cards.length === 0 && <p className="muted">{t('ui.none')}</p>}
       <div className="card-grid">
         {cards.map((u) => (
@@ -186,7 +197,9 @@ export function TradeDialog({ onClose, initialTo }: { onClose: () => void; initi
           <div className="card-grid">
             {me.items.length === 0 && <span className="muted small">{t('ui.noItems')}</span>}
             {me.items.map((u) => (
-              <CardView key={u} uid={u} size="xs" selected={giveItems.includes(u)} onClick={() => toggle(giveItems, setGiveItems, u)} />
+              <HoverCard key={u} uid={u}>
+                <CardView uid={u} size="xs" selected={giveItems.includes(u)} onClick={() => toggle(giveItems, setGiveItems, u)} />
+              </HoverCard>
             ))}
           </div>
         </div>
@@ -201,7 +214,9 @@ export function TradeDialog({ onClose, initialTo }: { onClose: () => void; initi
           <div className="card-grid">
             {them && them.items.length === 0 && <span className="muted small">{t('ui.noItems')}</span>}
             {them?.items.map((u) => (
-              <CardView key={u} uid={u} size="xs" selected={getItems.includes(u)} onClick={() => toggle(getItems, setGetItems, u)} />
+              <HoverCard key={u} uid={u}>
+                <CardView uid={u} size="xs" selected={getItems.includes(u)} onClick={() => toggle(getItems, setGetItems, u)} />
+              </HoverCard>
             ))}
           </div>
         </div>
@@ -233,7 +248,9 @@ export function TradeOffers() {
     <div className="trade-side">
       {s.fish > 0 && <span className="res">{RES_ICON.fish} {s.fish}</span>}
       {s.items.map((u) => (
-        <CardView key={u} uid={u} size="xs" zoomable />
+        <HoverCard key={u} uid={u}>
+          <CardView uid={u} size="xs" zoomable />
+        </HoverCard>
       ))}
       {!s.fish && !s.items.length && <span className="muted">—</span>}
     </div>

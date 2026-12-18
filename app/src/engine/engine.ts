@@ -274,6 +274,7 @@ export class Engine {
     if ('hasItems' in c) return p.items.length > 0;
     if ('itemCount' in c) return compare(p.items.length, c.itemCount, c.value);
     if ('tagCount' in c) return compare(tagCount(p, c.tagCount), c.cmp, c.value);
+    if ('victoryCount' in c) return compare(p.victory.length, c.victoryCount, c.value);
     let v = p[c.stat];
     if (c.stat === 'bravery' && !c.raw && ctx.isEvent && this.hasMod(p, 'wisdomAsBraveryInEvents')) v = Math.max(v, p.wisdom);
     return compare(v, c.cmp, c.value);
@@ -303,7 +304,14 @@ export class Engine {
     const i = p.victory.indexOf(uid);
     if (i < 0) fail('err.notYourCard');
     p.victory.splice(i, 1);
-    this.s.victoryDiscard.push(uid);
+    this.returnVictory([uid]);
+  }
+
+  /** Discarded Victory cards go back into the Victory deck, which is then shuffled. */
+  returnVictory(uids: string[]) {
+    if (!uids.length) return;
+    this.s.victoryDeck = this.rng.shuffle([...this.s.victoryDeck, ...this.s.victoryDiscard, ...uids]);
+    this.s.victoryDiscard = [];
   }
 
   /** Give an item to a player (purchase, trade, steal...). Slot overflow is fixed afterwards. */
@@ -551,12 +559,7 @@ export class Engine {
         return { type: 'choose', card: f.src ?? ctx.card, options };
       }
       case 'roll': {
-        if (op.decidesBattle && ctx.grog && this.hasMod(p, 'autoWinGrog')) {
-          this.trig(p, this.itemWith(p, 'autoWinGrog'));
-          this.log('log.autoWin', { p: `p:${p.id}`, c: `c:${this.itemWith(p, 'autoWinGrog')}` }, p.id);
-          this.finishRoll(p, r, f, op, [], true);
-          return;
-        }
+        // Fishy Spear wins against Grogs, but the dice are still rolled (dice triggers fire).
         return { type: 'roll', dice: Math.max(0, this.num(p, op.dice ?? 1, ctx)), card: f.src ?? ctx.card };
       }
       case 'spar': {
@@ -571,9 +574,10 @@ export class Engine {
         return;
       case 'drawDiscardVictory': {
         const n = op.n ?? 1;
+        const k = op.discard ?? n;
         this.drawVictory(p, n);
-        if (!p.victory.length) return;
-        return { type: 'chooseVictory', reason: 'discard', count: Math.min(n, p.victory.length), options: [...p.victory] };
+        if (!p.victory.length || k <= 0) return;
+        return { type: 'chooseVictory', reason: 'discard', count: Math.min(k, p.victory.length), options: [...p.victory] };
       }
       case 'discardOwnItem': {
         const options = p.items.filter((u) => !(op.excludeSelf && u === ctx.card));
@@ -674,7 +678,7 @@ export class Engine {
           // Draw first, then discard: if the deck must be reshuffled, this card can't draw itself back.
           p.victory.splice(p.victory.indexOf(c), 1);
           this.drawVictory(p, rule.draw);
-          this.s.victoryDiscard.push(c);
+          this.returnVictory([c]);
         }
         return;
       }
@@ -745,7 +749,7 @@ export class Engine {
     r.frames.push({ ops: [{ op: '_fixSlots', newest: uid }], i: 0, src: uid });
   }
 
-  /** Discount Ticket / Sailor Collar: remember how many Fish they saved. */
+  /** Discount Ticket / Sailor Collar / Brave Collar: remember how many Fish they saved. */
   private creditSavings(p: PlayerState, uid: string, pay: PaymentOption) {
     const d = itemDefOf(uid);
     if (d.costUnit === 'vp' || d.cost <= 0) return;
@@ -754,6 +758,13 @@ export class Engine {
       if (giver) {
         this.trig(p, giver);
         this.stat(giver, 'saved', d.cost);
+      }
+    } else if (pay.kind === 'bravery') {
+      // Brave Collar: credit the Fish price it replaced.
+      const giver = p.items.find((u) => itemDefOf(u).mods?.braveryPrice?.tags.some((t) => d.tags.includes(t)));
+      if (giver) {
+        this.trig(p, giver);
+        this.stat(giver, 'saved', Engine.mods(p).some((m) => m.halfOff) ? Math.ceil(d.cost / 2) : d.cost);
       }
     } else if (pay.kind === 'fish' && pay.amount < d.cost) {
       const giver = this.itemWith(p, 'halfOff');
@@ -820,7 +831,13 @@ export class Engine {
         r!.pending = null;
         if (op.op === '_sparRoll') return this.resolveSpar(p, r!, f, op.opp, op.reward);
         const rop = op as Extract<Op, { op: 'roll' }>;
-        return this.finishRoll(p, r!, f, rop, this.rollDice(p, d.dice));
+        const values = this.rollDice(p, d.dice);
+        const auto = !!rop.decidesBattle && !!r!.ctx.grog && this.hasMod(p, 'autoWinGrog');
+        if (auto) {
+          this.trig(p, this.itemWith(p, 'autoWinGrog'));
+          this.log('log.autoWin', { p: `p:${p.id}`, c: `c:${this.itemWith(p, 'autoWinGrog')}` }, p.id);
+        }
+        return this.finishRoll(p, r!, f, rop, values, auto);
       }
       case 'chooseOpponent': {
         const pid = oneOf(d.options, value);
@@ -863,7 +880,8 @@ export class Engine {
           }
           this.log('log.keptVictory', { p: `p:${p.id}`, n: arr.length }, p.id);
         } else {
-          for (const u of arr) this.discardVictory(p, u);
+          for (const u of arr) p.victory.splice(p.victory.indexOf(u), 1);
+          this.returnVictory(arr);
           this.log('log.discardedVictory', { p: `p:${p.id}`, n: arr.length }, p.id);
         }
         return;

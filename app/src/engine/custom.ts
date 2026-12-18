@@ -122,7 +122,7 @@ export const CUSTOM: Record<string, CustomFn> = {
     const old = [...p.victory];
     p.victory = [];
     e.drawVictory(p, old.length + 1, true);
-    e.s.victoryDiscard.push(...old);
+    e.returnVictory(old);
     e.fx({ type: 'victoryDraw', pid: p.id, n: p.victory.length });
     e.log('log.redrewVictory', { p: `p:${p.id}`, n: old.length, m: p.victory.length }, p.id);
   },

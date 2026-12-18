@@ -44,7 +44,8 @@ function parseGains(text: string): Op[] {
  */
 const SINCE_PRINT = {
   count: { grog_diplomacy: 1 } as Record<string, number>,
-  cost: { the_magician: 15, the_moon: 5, the_sun: 13 } as Record<string, number>,
+  cost: { the_magician: 15, the_moon: 5, the_sun: 13, mythical_fairy_wings: 25 } as Record<string, number>,
+  orOps: { extreme_circumstances: [{ op: 'gain', res: 'fish', n: 4 }] } as Record<string, unknown>,
   addedTags: { stock_ticker: ['Stock'], takoyaki: ['Hot'] } as Record<string, string[]>,
   victoryVp: {
     brave_warrior: 2, fisher_king: 50, goose: 35, the_greatest_hero: 50, villain: 50, smooth_brain: 45, hoarder: 3,
@@ -59,8 +60,9 @@ describe('data audit vs printed cards', () => {
     expect(new Set(used).size).toBe(used.length);
     expect([...used].sort()).toEqual(PRINTED.map((c) => c.id).sort());
     for (const c of ALL_CARDS) if (c.prints) expect(SINCE_PRINT.count[c.id] ?? c.prints.length, c.id).toBe(c.count);
-    expect(ALL_CARDS.length).toBe(164);
-    expect(ALL_CARDS.filter((c) => !c.prints).map((c) => c.id).sort()).toEqual(['calico_elephant_gift_exchange', 'curiosity', 'meows_mindblower']);
+    expect(ALL_CARDS.length).toBe(167);
+    expect(ALL_CARDS.filter((c) => !c.prints).map((c) => c.id).sort()).toEqual(
+      ['calico_elephant_gift_exchange', 'curiosity', 'ice_cream', 'malatang', 'meows_mindblower', 'ultimate_sacrifice']);
   });
 
   const kindOf: Record<string, CardDef['kind']> = { 'Victory!': 'victory', 'Item!': 'item', 'Battle!': 'battle', 'Event!': 'event' };
@@ -89,7 +91,7 @@ describe('data audit vs printed cards', () => {
           else expect(def.req, pid).toBeUndefined();
         }
         if (def.kind !== 'victory') {
-          expect(def.orOps, pid).toEqual(parseGains(pc.or_text ?? ''));
+          expect(def.orOps, pid).toEqual(SINCE_PRINT.orOps[def.id] ?? parseGains(pc.or_text ?? ''));
         }
         if (def.kind === 'battle' && !/spar/i.test(pc.text)) {
           // the up-front gains printed before "Roll a dice"
@@ -103,7 +105,7 @@ describe('data audit vs printed cards', () => {
 
   it('victory card numbers match print', () => {
     // The first bracketed number on each victory card is its VP value.
-    for (const def of VICTORY_CARDS) {
+    for (const def of VICTORY_CARDS.filter((c) => c.prints)) {
       const pc = printed(def.prints![0]);
       const m = /\[(\d+)\]/.exec(pc.text);
       const r = def.rule as { vp?: number; vpPerTag?: number };
@@ -241,7 +243,7 @@ describe('items: buying, slots and prices', () => {
     const u = draw(s, 'a', 'towel');
     s = pick(s, 'a');
     expect(P(s, 'a').items).toEqual([u]);
-    expect(stats(s, 'a')).toMatchObject({ fish: 5, vp: 3 });
+    expect(stats(s, 'a')).toMatchObject({ fish: 5, vp: 5 });
     expect(P(s, 'a').drawn).toBeNull();
   });
 
@@ -404,8 +406,28 @@ describe('items: buying, slots and prices', () => {
     }
   });
 
-  it('Mythical Fairy Wings / Saintly Crown: draw then discard a Victory card (may discard an old one)', () => {
-    for (const id of ['mythical_fairy_wings', 'saintly_crown']) {
+  it('Mythical Fairy Wings: draw 3 Victory cards, then discard any 2', () => {
+    let s = newGame();
+    set(s, 'a', { fish: 30 });
+    const old = giveVictory(s, 'a', 'hoarder');
+    stackVictory(s, 'sage', 'goose', 'villain');
+    draw(s, 'a', 'mythical_fairy_wings');
+    s = pick(s, 'a');
+    expect(P(s, 'a').fish).toBe(5);
+    const d = dec(s, 'a') as Extract<Decision, { type: 'chooseVictory' }>;
+    expect(d).toMatchObject({ reason: 'discard', count: 2 });
+    expect(d.options.map(def).sort()).toEqual(['goose', 'hoarder', 'sage', 'villain']);
+    const sage = d.options.find((u) => def(u) === 'sage')!;
+    s = answer(s, 'a', [old, sage]);
+    expect(P(s, 'a').victory.map(def).sort()).toEqual(['goose', 'villain']);
+    // discarded Victory cards go back into the Victory deck
+    expect(s.victoryDeck).toContain(old);
+    expect(s.victoryDeck).toContain(sage);
+    expect(s.victoryDiscard).toEqual([]);
+  });
+
+  it('Saintly Crown: draw then discard a Victory card (may discard an old one)', () => {
+    for (const id of ['saintly_crown']) {
       let s = newGame();
       set(s, 'a', { fish: 30 });
       const old = giveVictory(s, 'a', 'hoarder');
@@ -417,7 +439,7 @@ describe('items: buying, slots and prices', () => {
       expect(d.options.map(def).sort()).toEqual(['hoarder', 'sage']);
       s = answer(s, 'a', [old]);
       expect(P(s, 'a').victory.map(def)).toEqual(['sage']);
-      expect(s.victoryDiscard).toContain(old);
+      expect(s.victoryDeck).toContain(old);
     }
   });
 });
@@ -425,7 +447,7 @@ describe('items: buying, slots and prices', () => {
 describe('items: "when you buy" collars', () => {
   const cases: [string, string, Partial<ReturnType<typeof stats>>][] = [
     ['explorer_collar', 'cowboy_hat', { vp: 2 }],
-    ['peaceful_collar', 'calm_small', { wisdom: 4 }],
+    ['peaceful_collar', 'calm_small', { wisdom: 5 }],
     ['molten_collar', 'peashooter', { vp: 4 }],
     ['frigid_collar', 'mittens', { vp: 4 }],
   ];
@@ -464,9 +486,9 @@ describe('items: "when you buy" collars', () => {
     const [collar, blade] = give(s, 'a', 'explorer_collar', 'ascension_blade');
     draw(s, 'a', 'towel');
     s = pick(s, 'a');
-    expect(stats(s, 'a')).toMatchObject({ bravery: 0, vp: 3 + 2, wisdom: 3 + 3 });
+    expect(stats(s, 'a')).toMatchObject({ bravery: 0, vp: 5 + 2, wisdom: 3 + 3, fish: 15 - 10 + 4 });
     // running totals shown on the cards
-    expect(s.stats[collar]).toMatchObject({ vp: 2, triggers: 1 });
+    expect(s.stats[collar]).toMatchObject({ vp: 2, fish: 4, triggers: 1 });
     expect(s.stats[blade]).toMatchObject({ wisdom: 6, triggers: 2 });
   });
 
@@ -701,14 +723,25 @@ describe('items: battle triggers', () => {
     expect(P(t, 'a').fish).toBe(15);
   });
 
-  it('Fishy Spear: Grog battles are won automatically, no dice rolled', () => {
+  it('Fishy Spear: Grog battles are won even on a 1; the dice are still rolled (dice items trigger)', () => {
     let s = newGame();
     give(s, 'a', 'fishy_spear', 'space_stock');
     set(s, 'a', { bravery: 9 });
     draw(s, 'a', 'beat_up_some_grogs');
-    s = pick(s, 'a'); // no Roll prompt at all
+    s = pick(s, 'a');
+    expect(dec(s, 'a')).toMatchObject({ type: 'roll' });
+    queueDice(1);
+    s = roll(s, 'a');
     expect(idle(s, 'a')).toBe(true);
     expect(stats(s, 'a')).toMatchObject({ bravery: 12, vp: 1, fish: 15 });
+    // a high roll pays Space Stock
+    let t = newGame();
+    give(t, 'a', 'fishy_spear', 'space_stock');
+    draw(t, 'a', 'beat_up_some_grogs');
+    t = pick(t, 'a');
+    queueDice(5);
+    t = roll(t, 'a');
+    expect(stats(t, 'a')).toMatchObject({ bravery: 3, fish: 17 });
   });
 
   it('Fishy Spear does not help on Battlefields', () => {
@@ -1112,7 +1145,7 @@ describe('Events', () => {
   });
   it('OR options of events', () => {
     const cases: [string, Partial<ReturnType<typeof stats>>][] = [
-      ['extreme_circumstances', { fish: 17 }], ['scribe_for_the_future', { fish: 18 }], ['kingmaker', { wisdom: 2 }],
+      ['extreme_circumstances', { fish: 19 }], ['scribe_for_the_future', { fish: 18 }], ['kingmaker', { wisdom: 2 }],
       ['college_kid', { bravery: 2 }], ['starcaller', { fish: 18 }],
     ];
     for (const [id, exp] of cases) {
@@ -1445,6 +1478,14 @@ describe('Victory card values', () => {
     expect(vv(g(['mittens', 'cuppa_tea', 'a_tale_of_two_kitties']), 'absolute_zero')).toBe(7);
     expect(vv(g(['mittens', 'frozen_tear', 'cuppa_tea', 'a_tale_of_two_kitties']), 'absolute_zero')).toBe(14);
   });
+  it('Malatang: with a Food item, +6 per Hot item', () => {
+    expect(vv(g(['molten_collar', 'peashooter']), 'malatang')).toBe(12); // Molten Collar is Food + Hot
+    expect(vv(g(['peashooter']), 'malatang')).toBe(0);
+  });
+  it('Ice Cream: with a Food item, +6 per Cold item', () => {
+    expect(vv(g(['frigid_collar', 'mittens']), 'ice_cream')).toBe(12); // Frigid Collar is Food + Cold
+    expect(vv(g(['mittens', 'frozen_tear']), 'ice_cream')).toBe(0);
+  });
   it('Sage of Bahamut: with a Hot item, +6 per Cold item', () => {
     expect(vv(g(['peashooter', 'mittens', 'frozen_tear']), 'sage_of_bahamut')).toBe(12);
     expect(vv(g(['mittens', 'frozen_tear']), 'sage_of_bahamut')).toBe(0);
@@ -1551,7 +1592,7 @@ describe('end-game scoring', () => {
     s = answer(s, 'a', gambler);
     expect(s.phase).toBe('gameOver');
     expect(s.final!.find((f) => f.pid === 'a')!.total).toBe(12);
-    expect(s.victoryDiscard.map(def)).toContain('victory_ception');
+    expect(s.victoryDeck.map(def)).toContain('victory_ception');
   });
 
   it('Ultimate Gambler with a Mythical Staff: X = staff, every die = staff', () => {
@@ -1642,9 +1683,9 @@ describe('phase flow', () => {
     expect(s.round).toBe(1);
     expect(P(s, 'a').victory.sort()).toEqual(d.options.slice(1).sort());
     expect(s.victoryDeck).toContain(d.options[0]);
-    expect(s.victoryDeck.length).toBe(51 - 4);
+    expect(s.victoryDeck.length).toBe(53 - 4);
     expect(s.players.every((p) => p.drawn && !p.picked)).toBe(true);
-    expect(s.deck.length).toBe(165 - 2);
+    expect(s.deck.length).toBe(166 - 2);
   });
 
   it('rounds: next round only when everyone picked, finished and nobody holds', () => {
@@ -1974,7 +2015,7 @@ describe('Victory deck', () => {
     s = finish(s);
     expect(s.phase).toBe('gameOver');
     expect(P(s, 'a').victory.map(def).sort()).toEqual(['hoarder', 'sage']);
-    expect(s.victoryDiscard.map(def)).toEqual(['victory_ception']);
+    expect(s.victoryDeck.map(def)).toEqual(['victory_ception']);
   });
 });
 
@@ -2050,7 +2091,7 @@ describe('2026-12-16 changes', () => {
     draw(s0, 'a', 'curiosity');
     const s = pick(s0, 'a');
     expect(P(s, 'a').victory.map(def).sort()).toEqual(['hoarder', 'sage', 'villain']);
-    for (const u of old) expect(s.victoryDiscard).toContain(u);
+    for (const u of old) expect(s.victoryDeck).toContain(u);
     // no Victory cards: draw 1
     const z = newGame();
     stackVictory(z, 'goose');
@@ -2143,3 +2184,51 @@ describe('2026-12-16 changes', () => {
 function itemDefOfId(id: string) {
   return ALL_CARDS.find((c) => c.id === id) as Extract<CardDef, { kind: 'item' }>;
 }
+
+describe('2026-12-17 changes', () => {
+  it('Brave Collar records the Fish price it replaced', () => {
+    let s = newGame();
+    const [collar] = give(s, 'a', 'brave_collar');
+    set(s, 'a', { bravery: 3 });
+    draw(s, 'a', 'cowboy_hat'); // Daring, 5 Fish
+    s = pick(s, 'a');
+    s = answer(s, 'a', 1); // pay 1 Bravery
+    expect(s.stats[collar]).toMatchObject({ saved: 5, triggers: 1 });
+  });
+
+  it('Ultimate Sacrifice: discard a Victory card for +30 Fish, +15 Wisdom, +20 Bravery; nothing without one; OR +3 Fish', () => {
+    let s = newGame();
+    const [a, b] = [giveVictory(s, 'a', 'goose'), giveVictory(s, 'a', 'sage')];
+    draw(s, 'a', 'ultimate_sacrifice');
+    s = pick(s, 'a');
+    expect(dec(s, 'a')).toMatchObject({ type: 'chooseVictory', reason: 'discard', count: 1 });
+    s = answer(s, 'a', [a]);
+    expect(P(s, 'a').victory).toEqual([b]);
+    expect(s.victoryDeck).toContain(a);
+    expect(stats(s, 'a')).toMatchObject({ fish: 45, wisdom: 15, bravery: 20 });
+    // with a single Victory card you still confirm the discard
+    let t = newGame();
+    giveVictory(t, 'a', 'goose');
+    draw(t, 'a', 'ultimate_sacrifice');
+    t = pick(t, 'a');
+    expect(dec(t, 'a')).toMatchObject({ type: 'chooseVictory', count: 1 });
+    // no Victory cards: nothing happens
+    const z = newGame();
+    draw(z, 'a', 'ultimate_sacrifice');
+    expect(stats(pick(z, 'a'), 'a')).toMatchObject({ fish: 15, wisdom: 0, bravery: 0 });
+    const o = newGame();
+    draw(o, 'a', 'ultimate_sacrifice');
+    expect(P(pick(o, 'a', 'or'), 'a').fish).toBe(18);
+  });
+
+  it('discarded Victory cards are shuffled back into the Victory deck', () => {
+    let s = newGame();
+    const old = giveVictory(s, 'a', 'goose');
+    draw(s, 'a', 'curiosity');
+    const before = s.victoryDeck.length;
+    s = pick(s, 'a');
+    expect(s.victoryDeck).toContain(old);
+    expect(s.victoryDeck.length).toBe(before - 2 + 1);
+    expect(s.victoryDiscard).toEqual([]);
+  });
+});

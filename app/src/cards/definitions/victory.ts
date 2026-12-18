@@ -5,11 +5,11 @@ import type { VictoryDef } from '../types';
  * `rule` decides how many points the card is worth at the end of the game.
  * Text shown to players comes from locales/<lang>.json under the same id.
  */
-const v = (id: string, print: string, rule: VictoryDef['rule'], extra: Partial<VictoryDef> = {}): VictoryDef => ({
+const v = (id: string, print: string | null, rule: VictoryDef['rule'], extra: Partial<VictoryDef> = {}): VictoryDef => ({
   id,
   kind: 'victory',
   count: 1,
-  prints: [print],
+  ...(print ? { prints: [print] } : {}),
   rule,
   ...extra,
 });
@@ -66,4 +66,8 @@ export const VICTORY_CARDS: VictoryDef[] = [
   v('unbreakable_shield', 'p06_c4', { type: 'perTag', tag: 'Armor', vp: 15 }),
   v('unstoppable_spear', 'p06_c5', { type: 'perTag', tag: 'Weapon', vp: 15 }),
   v('minimalist', 'p06_c6', { type: 'fewestItems', vp: 25 }),
+
+  /* ───────── added after the DEC 2026 print (no printed card yet) ───────── */
+  v('malatang', null, { type: 'tagBonusIf', cond: { tagCount: 'Food', cmp: '>=', value: 1 }, tag: 'Hot', vp: 6 }),
+  v('ice_cream', null, { type: 'tagBonusIf', cond: { tagCount: 'Food', cmp: '>=', value: 1 }, tag: 'Cold', vp: 6 }),
 ];

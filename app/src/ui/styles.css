@@ -408,3 +408,9 @@ button.chip { cursor: pointer; }
 .cb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.9rem; justify-items: center; }
 .cb-cell { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; }
 .cb-copies { font-size: 0.75rem; color: var(--muted, #888); }
+
+/* Resource help tooltip */
+.res-tip { position: fixed; z-index: 120; max-width: 260px; background: #2b2420; color: #fff; padding: 0.45rem 0.6rem; border-radius: 8px; font-size: 0.8rem; line-height: 1.35; box-shadow: 0 4px 16px rgba(0,0,0,0.25); pointer-events: none; animation: fade 0.12s; }
+.res-tip b { display: block; margin-bottom: 0.15rem; }
+.hover-card-wrap { display: inline-block; }
+.banner.spar { z-index: 200; }

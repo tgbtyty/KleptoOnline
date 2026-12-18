@@ -21,7 +21,7 @@ Each ruling names the place to change it if you want a different reading.
 | 1.6 | **Halftime** (after pass 1): everyone draws 3 Victory cards, then discards any 2 of *all* their Victory cards. The discard pile is shuffled to form the deck for pass 2. | Spec |
 | 1.7 | After pass 2 comes the **Final call**: players trade and use cards, then press Ready. Scoring follows. | Spec |
 | 1.8 | Unbought Item cards, played Battle cards and played Event cards go to the discard pile right away. | Default |
-| 1.9 | If the Victory deck runs out, the Victory discard pile is shuffled back in. | Default |
+| 1.9 | Discarded Victory cards go straight back into the Victory deck, which is then shuffled (changed 2026-12-17; there is no Victory discard pile). | Designer decided |
 | 1.10 | **Visibility:** every drawn card, every choice, every die roll and all items are public. Victory cards are hidden from other players until the game ends (The Moon and Psychic reveal them). | Designer decided |
 | 1.11 | Resources never go below 0. A loss that would go below 0 stops at 0. | Default |
 
@@ -55,7 +55,7 @@ Each ruling names the place to change it if you want a different reading.
 | 3.10 | **Thinking Cap:** each die is rolled twice and the higher result kept. Mythical Staff overrides it, and Takoyaki overrides both for one die. | Designer decided |
 | 3.11 | **Takoyaki:** use it any time you could use cards, including while a "Roll!" prompt is waiting. Pick a number, and your next single die shows it. | Designer decided |
 | 3.12 | Dice items affect every roll you make, including Spar, Wheel of Fortune and end-game Ultimate Gambler. | Designer decided |
-| 3.13 | **Fishy Spear:** Grog battles are won automatically and no dice are rolled. **Fishing Grod:** +3 Fish whenever you battle a Grog card. | Spec |
+| 3.13 | **Fishy Spear:** Grog battles are won automatically, but the dice are still rolled so dice items trigger (changed 2026-12-17). **Fishing Grod:** +3 Fish whenever you battle a Grog card. | Spec |
 | 3.14 | **Grog cards** are the ones with "Grog" in the title: Fight the Grogs, Grog Battle, Beat up some Grogs, and Grog Diplomacy/Reasoning/Bartering/Conversation/Hearing. | Default |
 | 3.15 | **Space Stock** triggers on each individual die of 4+, so each Space Stock you own pays out. **Stock Ticker** adds +2 Fish to every Space Stock payout. Stock Ticker also has the "Stock" tag (2026-12-16). | Default |
 
@@ -153,6 +153,17 @@ The designer changed these numbers and cards after the DEC 2026 print. The print
 | 9.10 | Items show running totals ("Total so far") while you own them: the resources they produced, the Fish they saved (Discount Ticket, Sailor Collar) and how often they triggered. Totals stay with the item through trades and are reset when it is discarded. | Designer decided |
 | 9.11 | Grog "Diplomacy" (`grog_diplomacy`, +1 Wisdom version) has **one** copy in the deck instead of the two printed, balancing Curiosity's second copy. The main deck stays at 165 cards. | Designer decided |
 | 9.12 | "Draw and Discard a Victory Card" (and The Empress's 2-and-2) is a cycle: you may keep the new card(s) and discard old ones. | Designer decided |
+
+## 10. Changes (2026-12-17)
+
+| # | Ruling | Status |
+|---|--------|--------|
+| 10.1 | Explorer Collar: buying an Adventure item gives 2 VP **and 4 Fish**. Peaceful Collar: 5 Wisdom. Towel: 5 VP on purchase. | Designer decided |
+| 10.2 | Mythical Fairy Wings (rework): costs 25 Fish; on purchase draw 3 Victory cards, then discard any 2 (old or new). | Designer decided |
+| 10.3 | Extreme Circumstances: the OR option gives +4 Fish. | Designer decided |
+| 10.4 | New event **Ultimate Sacrifice**: discard a Victory card (your choice), then +30 Fish, +15 Wisdom, +20 Bravery. With no Victory card, nothing happens. OR "Heck No": +3 Fish. One copy. | Designer decided / no-card case and copy count are defaults |
+| 10.5 | New Victory cards **Malatang** and **Ice Cream**: if you have a Food item, each Hot (Malatang) or Cold (Ice Cream) item is worth +6 VP. An item that is Food and Hot counts for both the condition and the bonus. One copy each; the Victory deck has 53 cards. | Designer decided / details are defaults |
+| 10.6 | Brave Collar's running total shows the Fish price it replaced (half price if you also have a Discount Ticket). Exotic Collar shows the VP it is currently worth. | Designer decided |
 
 ## Open questions for the designer
 

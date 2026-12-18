@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { LANGUAGES, useLang, useT } from '../i18n';
 import { defIdOf } from '../cards';
 import { useSession } from '../net/session';
@@ -178,12 +178,29 @@ export function Toast() {
   return <div className="toast">{t(toast.key)}</div>;
 }
 
+const RES_HELP: Resource[] = ['fish', 'bravery', 'wisdom'];
+
 export function Res({ res, n, big }: { res: Resource; n: number; big?: boolean }) {
   const { t } = useT();
+  const [tip, setTip] = useState<DOMRect | null>(null);
+  const help = RES_HELP.includes(res);
   return (
-    <span className={`res res-${res} ${big ? 'big' : ''}`} title={t('res.' + res)}>
+    <span
+      className={`res res-${res} ${big ? 'big' : ''}`}
+      title={help ? undefined : t('res.' + res)}
+      onMouseEnter={help ? (e) => setTip(e.currentTarget.getBoundingClientRect()) : undefined}
+      onMouseLeave={help ? () => setTip(null) : undefined}
+    >
       <span className="res-icon">{RES_ICON[res]}</span>
       <span className="res-n">{n}</span>
+      {tip &&
+        createPortal(
+          <div className="res-tip" style={{ left: Math.min(tip.left, window.innerWidth - 270), top: tip.bottom + 6 }}>
+            <b>{RES_ICON[res]} {t('res.' + res)}</b>
+            <div>{t('resHelp.' + res)}</div>
+          </div>,
+          document.body,
+        )}
     </span>
   );
 }

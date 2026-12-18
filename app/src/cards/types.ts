@@ -52,7 +52,8 @@ export type Cond =
   | { hasSlot: Slot } // you own at least one item in this slot
   | { hasItems: true } // you own at least one item
   | { itemCount: Cmp; value: number }
-  | { tagCount: string; cmp: Cmp; value: number };
+  | { tagCount: string; cmp: Cmp; value: number }
+  | { victoryCount: Cmp; value: number }; // Victory cards you hold
 
 /* ───────────── effect ops ─────────────
  * An effect is a list of ops executed in order. Ops that need a player
@@ -89,8 +90,8 @@ export type Op =
   | { op: 'spar'; reward: Op[] }
   /** Draw N Victory cards into your hand. */
   | { op: 'drawVictory'; n: Num }
-  /** Draw N (default 1) Victory cards, then discard any N Victory cards you hold. */
-  | { op: 'drawDiscardVictory'; n?: number }
+  /** Draw N (default 1) Victory cards, then discard any `discard` (default N) Victory cards you hold. */
+  | { op: 'drawDiscardVictory'; n?: number; discard?: number }
   /** Discard one of your own items (player chooses). Skipped if you have none. */
   | { op: 'discardOwnItem'; excludeSelf?: boolean }
   /** Discard the card that is the source of this effect (activated Tarot etc.). */

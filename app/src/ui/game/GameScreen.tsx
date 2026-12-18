@@ -7,6 +7,7 @@ import { useSession } from '../../net/session';
 import { CardChip, CardHoverName, CardView } from '../CardView';
 import { LangSwitch, Modal, Res, RichText, useFmt } from '../common';
 import { DecisionPanel, RollPanel } from './DecisionPanel';
+import { CardBrowser } from '../CardBrowser';
 import { ActivatableDialog, DiscardDialog, ItemsDialog, StaffPicker, TradeDialog, TradeOffers, VictoryDialog } from './Dialogs';
 import { FxDriver, useFx } from './Fx';
 import { asState, useMe, useView } from './hooks';
@@ -93,6 +94,7 @@ function TopBar() {
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [rules, setRules] = useState(false);
   const [discard, setDiscard] = useState(false);
+  const [cardList, setCardList] = useState(false);
   const online = room?.code !== 'SOLO';
   return (
     <div className="topbar">
@@ -121,6 +123,9 @@ function TopBar() {
       <button className="small-btn" onClick={() => setRules(true)}>
         📖 <span className="chip-label">{t('ui.rules')}</span>
       </button>
+      <button className="small-btn" onClick={() => setCardList(true)} title={t('home.cardList')}>
+        📚 <span className="chip-label">{t('home.cardList')}</span>
+      </button>
       <LangSwitch />
       <button className="small-btn" onClick={() => setConfirmLeave(true)}>
         {t('lobby.leave')}
@@ -139,6 +144,7 @@ function TopBar() {
         </Modal>
       )}
       {discard && <DiscardDialog onClose={() => setDiscard(false)} />}
+      {cardList && <CardBrowser onClose={() => setCardList(false)} />}
     </div>
   );
 }

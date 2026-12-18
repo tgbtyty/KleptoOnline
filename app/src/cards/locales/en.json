@@ -1,43 +1,43 @@
 {
   "brave_warrior": {
     "name": "Brave Warrior",
-    "text": "[2] Victory Points for each item with the \"Daring\" tag"
+    "text": "[2] **Victory Points** for each item with the \"Daring\" tag"
   },
   "coward": {
     "name": "Coward",
-    "text": "[30] Victory Points if you have NO items with the \"Daring\" tag"
+    "text": "[30] **Victory Points** if you have NO items with the \"Daring\" tag"
   },
   "stock_maniac": {
     "name": "Stock Maniac",
-    "text": "[7] Victory Points for each item with the \"Stock\" Tag"
+    "text": "[7] **Victory Points** for each item with the \"Stock\" Tag"
   },
   "rich_dad": {
     "name": "Rich Dad",
-    "text": "[5] Victory Points for each item with the \"Investment\" tag"
+    "text": "[5] **Victory Points** for each item with the \"Investment\" tag"
   },
   "ultimate_gambler": {
     "name": "Ultimate Gambler",
-    "text": "At the end of the game, roll a dice where the result is X. Roll X dice, gain that many Victory Points."
+    "text": "At the end of the game, roll a dice where the result is X. Roll X dice, gain that many **Victory Points**."
   },
   "fisher_king": {
     "name": "Fisher King",
-    "text": "If you end the game with 100+ **Fish,** this card is worth [50] Victory Points"
+    "text": "If you end the game with 100+ **Fish**, this card is worth [50] **Victory Points**"
   },
   "fishing_fishing": {
     "name": "Fishing Fishing",
-    "text": "[1] Victory Point for each 4 **Fish** you have"
+    "text": "[1] **Victory Point** for each 4 **Fish** you have"
   },
   "goose": {
     "name": "Goose",
-    "text": "[35] Victory Points if you end the game with less than 5 **Fish**"
+    "text": "[35] **Victory Points** if you end the game with less than 5 **Fish**"
   },
   "the_greatest_hero": {
     "name": "The Greatest Hero",
-    "text": "[50] Victory Points if you end the game with 200+ **Bravery**."
+    "text": "[50] **Victory Points** if you end the game with 200+ **Bravery**."
   },
   "great_hero": {
     "name": "Great Hero",
-    "text": "[1] Victory Point for each 7 **Bravery** you have."
+    "text": "[1] **Victory Point** for each 7 **Bravery** you have."
   },
   "villain": {
     "name": "Villain",
@@ -45,67 +45,67 @@
   },
   "gaze_upon_the_world": {
     "name": "Gaze upon the World",
-    "text": "[30] Victory Points if you end the game with more than 35 **Wisdom**."
+    "text": "[30] **Victory Points** if you end the game with more than 35 **Wisdom**."
   },
   "sage": {
     "name": "Sage",
-    "text": "[1] Victory Point for each 3 **Wisdom** you have."
+    "text": "[1] **Victory Point** for each 3 **Wisdom** you have."
   },
   "smooth_brain": {
     "name": "Smooth Brain",
-    "text": "[45] Victory Points if you have less than 5 **Wisdom**."
+    "text": "[45] **Victory Points** if you have less than 5 **Wisdom**."
   },
   "specialist": {
     "name": "Specialist",
-    "text": "[25] Victory Points if you end the game with the highest **Fish, Bravery, or Wisdom**"
+    "text": "[25] **Victory Points** if you end the game with the highest **Fish, Bravery, or Wisdom**"
   },
   "failist": {
     "name": "Failist",
-    "text": "[25] Victory Points if you end the game with the lowest **Fish, Bravery, or Wisdom**."
+    "text": "[25] **Victory Points** if you end the game with the lowest **Fish, Bravery, or Wisdom**."
   },
   "true_minimalist": {
     "name": "True Minimalist",
-    "text": "[50] Victory Points if you end the game with NO permanent cards. *except for Victory Cards*"
+    "text": "[50] **Victory Points** if you end the game with NO permanent cards. *except for Victory Cards*"
   },
   "zen_garden": {
     "name": "Zen Garden",
-    "text": "[3] Victory Points for each card with a \"Calm\" tag."
+    "text": "[3] **Victory Points** for each card with a \"Calm\" tag."
   },
   "collector": {
     "name": "Collector",
-    "text": "[2] Victory Points for each 3 unique tags amongst your cards."
+    "text": "[2] **Victory Points** for each 3 unique tags amongst your cards."
   },
   "clone": {
     "name": "Clone",
-    "text": "Copy one of your other Victory Cards.\n\n(this card can't be copied)"
+    "text": "Copy one of your other **Victory Cards**.\n\n(this card can't be copied)"
   },
   "parasite": {
     "name": "Parasite",
-    "text": "Copy one of your opponents' Victory Cards.\n\n(this card can't be copied)"
+    "text": "Copy one of your opponents' **Victory Cards**.\n\n(this card can't be copied)"
   },
   "champion_of_the_wild_west": {
     "name": "Champion of the Wild West",
-    "text": "[7] Victory Points for each item you have with the \"Western\" tag."
+    "text": "[7] **Victory Points** for each item you have with the \"Western\" tag."
   },
   "sail_the_stars": {
     "name": "Sail the Stars",
-    "text": "Aquatic items give [1] Victory Point for each tag on it."
+    "text": "Aquatic items give [1] **Victory Point** for each tag on it."
   },
   "hoarder": {
     "name": "Hoarder",
-    "text": "[3] Victory Points for each 2 items you have."
+    "text": "[3] **Victory Points** for each 2 items you have."
   },
   "legendary": {
     "name": "Legendary",
-    "text": "[15] Victory Points for each item you have with the \"Mythical\" tag."
+    "text": "[15] **Victory Points** for each item you have with the \"Mythical\" tag."
   },
   "poetic_epic": {
     "name": "Poetic Epic",
-    "text": "[3] Victory Points for each item with the \"Adventure\" tag."
+    "text": "[3] **Victory Points** for each item with the \"Adventure\" tag."
   },
   "fancy_fancy": {
     "name": "Fancy Fancy",
-    "text": "[3] Victory Points for each item with the \"Exotic\" tag."
+    "text": "[3] **Victory Points** for each item with the \"Exotic\" tag."
   },
   "bundled_up": {
     "name": "Bundled up",
@@ -113,99 +113,99 @@
   },
   "michelin_star": {
     "name": "Michelin Star",
-    "text": "[8] Victory Points for each item with the \"Food\" tag."
+    "text": "[8] **Victory Points** for each item with the \"Food\" tag."
   },
   "scholarly_traveler": {
     "name": "Scholarly Traveler",
-    "text": "If you have 2 \"Book\" Items, your \"Cozy\" Items are worth +[7] Victory Points"
+    "text": "If you have 2 \"Book\" Items, your \"Cozy\" Items are worth +[7] **Victory Points**"
   },
   "the_journey": {
     "name": "The Journey",
-    "text": "[7] Victory Points for each pair of \"Daring\" and \"Adventure\" items you have."
+    "text": "[7] **Victory Points** for each pair of \"Daring\" and \"Adventure\" items you have."
   },
   "victory_ception": {
     "name": "Victory-Ception",
-    "text": "At the end of the game, discard this card and draw 2 Victory Cards"
+    "text": "At the end of the game, discard this card and draw 2 **Victory Cards**"
   },
   "sage_of_bahamut": {
     "name": "Sage of Bahamut",
-    "text": "If you have a \"Hot\" item, your \"Cold\" items are worth +[6] Victory Points"
+    "text": "If you have a \"Hot\" item, your \"Cold\" items are worth +[6] **Victory Points**"
   },
   "sage_of_bolas": {
     "name": "Sage of Bolas",
-    "text": "If you have a \"Cold\" item, your \"Hot\" items are worth +[6] Victory Points"
+    "text": "If you have a \"Cold\" item, your \"Hot\" items are worth +[6] **Victory Points**"
   },
   "burning_ambition": {
     "name": "Burning Ambition",
-    "text": "[7] Victory Points for each pair of \"Hot\" and \"Daring\" Items you have."
+    "text": "[7] **Victory Points** for each pair of \"Hot\" and \"Daring\" Items you have."
   },
   "absolute_zero": {
     "name": "Absolute Zero",
-    "text": "[7] Victory Points for each pair of \"Calm\" and \"Cold\" items you have."
+    "text": "[7] **Victory Points** for each pair of \"Calm\" and \"Cold\" items you have."
   },
   "tarot_club": {
     "name": "Tarot Club",
-    "text": "[3] Victory Points for each \"Tarot\" item you have."
+    "text": "[3] **Victory Points** for each \"Tarot\" item you have."
   },
   "lord_of_the_mysteries": {
     "name": "Lord of the Mysteries",
-    "text": "If you have \"The Fool\", your \"Tarot\" items are worth +[8] Victory Points."
+    "text": "If you have \"The Fool\", your \"Tarot\" items are worth +[8] **Victory Points**."
   },
   "small_is_big": {
     "name": "Small is Big",
-    "text": "[4] Victory Points for each Small item you have"
+    "text": "[4] **Victory Points** for each Small item you have"
   },
   "big_is_big": {
     "name": "Big is Big",
-    "text": "[6] Victory Points for each Large item you have"
+    "text": "[6] **Victory Points** for each Large item you have"
   },
   "middle_child_syndrome": {
     "name": "Middle Child Syndrome",
-    "text": "[20] Victory Points if you have 3 Medium Items"
+    "text": "[20] **Victory Points** if you have 3 Medium Items"
   },
   "tunnel_vision": {
     "name": "Tunnel Vision",
-    "text": "If you have 150+ **Bravery**, your \"Daring\" Items are worth +[4] Victory Points."
+    "text": "If you have 150+ **Bravery**, your \"Daring\" Items are worth +[4] **Victory Points**."
   },
   "meditation": {
     "name": "Meditation",
-    "text": "If you have 50+ **Wisdom**, your \"Calm\" Items are worth +[4] Victory Points."
+    "text": "If you have 50+ **Wisdom**, your \"Calm\" Items are worth +[4] **Victory Points**."
   },
   "successful_investing": {
     "name": "Successful Investing",
-    "text": "If you have 120+ **Fish**, your \"Investment\" Items give [4] Victory Points."
+    "text": "If you have 120+ **Fish**, your \"Investment\" Items give [4] **Victory Points**."
   },
   "ying_and_yang": {
     "name": "Yin and Yang",
-    "text": "[35] Victory Points if you have the same number of \"Hot\" and \"Cold\" items.\n\n(*must have at least 1 of each*)"
+    "text": "[35] **Victory Points** if you have the same number of \"Hot\" and \"Cold\" items.\n\n(*must have at least 1 of each*)"
   },
   "victorious_victories": {
     "name": "Victorious Victories",
-    "text": "[5] Victory Points for each Victory Card you have."
+    "text": "[5] **Victory Points** for each **Victory Card** you have."
   },
   "overlord": {
     "name": "Overlord",
-    "text": "[500] Victory Points if you ended the game with the highest **Fish**, **Bravery**, AND **Wisdom**."
+    "text": "[500] **Victory Points** if you ended the game with the highest **Fish**, **Bravery**, AND **Wisdom**."
   },
   "force_multiplier": {
     "name": "Force Multiplier",
-    "text": "Double your Victory Points earned during the game.\n\n(*this card can't be copied*)"
+    "text": "Double your **Victory Points** earned during the game.\n\n(*this card can't be copied*)"
   },
   "unbreakable_shield": {
     "name": "Unbreakable Shield",
-    "text": "[15] Victory Points for each \"Armor\" item you have."
+    "text": "[15] **Victory Points** for each \"Armor\" item you have."
   },
   "unstoppable_spear": {
     "name": "Unstoppable Spear",
-    "text": "[15] Victory Points for each \"Weapon\" item you have."
+    "text": "[15] **Victory Points** for each \"Weapon\" item you have."
   },
   "minimalist": {
     "name": "Minimalist",
-    "text": "[25] Victory Points if you end the game with the least number of items."
+    "text": "[25] **Victory Points** if you end the game with the least number of items."
   },
   "fishy_spear": {
     "name": "Fishy Spear",
-    "text": "Always win against **Grogs**. (Dice aren't rolled)",
+    "text": "Always win against **Grogs**. (Dice are still rolled.)",
     "orTitle": "Eat the fish",
     "orText": "+3 **Fish**"
   },
@@ -289,7 +289,7 @@
   },
   "explorer_collar": {
     "name": "Explorer Collar",
-    "text": "When you buy an Adventure Item, gain 2 **Victory Points**",
+    "text": "When you buy an Adventure Item, gain 2 **Victory Points** and 4 **Fish**",
     "orTitle": "Think",
     "orText": "+2 **Fish**"
   },
@@ -307,7 +307,7 @@
   },
   "peaceful_collar": {
     "name": "Peaceful Collar",
-    "text": "When you buy a Calm Item, gain +4 **Wisdom**",
+    "text": "When you buy a Calm Item, gain +5 **Wisdom**",
     "orTitle": "Think",
     "orText": "+2 **Fish**"
   },
@@ -337,13 +337,13 @@
   },
   "mythical_fairy_wings": {
     "name": "Mythical Fairy Wings",
-    "text": "Draw and discard a **Victory Card** on purchase",
+    "text": "On purchase, draw 3 **Victory Cards**, then discard 2 **Victory Cards**",
     "orTitle": "Fly Around",
     "orText": "+4 **Fish**"
   },
   "towel": {
     "name": "Towel",
-    "text": "+3 **Victory Points** on purchase",
+    "text": "+5 **Victory Points** on purchase",
     "orTitle": "Take a Bath",
     "orText": "+2 **Fish**"
   },
@@ -635,7 +635,7 @@
   },
   "the_lovers": {
     "name": "The Lovers",
-    "text": "Discard this card, choose another player. You both end up with the average of your **Fish**. (if it doesn't divide evenly, you get the extra Fish)",
+    "text": "Discard this card, choose another player. You both end up with the average of your **Fish**. (if it doesn't divide evenly, you get the extra **Fish**)",
     "orTitle": "Not Star!",
     "orText": "+2 **Fish**"
   },
@@ -781,7 +781,7 @@
     "name": "Extreme Circumstances",
     "text": "+1 **Bravery**\n+1 **Wisdom**\n\nIf you have 25+ **Wisdom** AND 50+ **Bravery**:\n\n**+10 Victory Points**",
     "orTitle": "Pull yourself up",
-    "orText": "+2 **Fish**"
+    "orText": "+4 **Fish**"
   },
   "read_the_stars": {
     "name": "Read the Stars",
@@ -884,5 +884,19 @@
     "text": "**Participate:** Select an item from a player. That player then selects an item from another player. The two items swap.",
     "orTitle": "Scrooge",
     "orText": "+5 **Fish**, -1 **Bravery**"
+  },
+  "ultimate_sacrifice": {
+    "name": "Ultimate Sacrifice",
+    "text": "Discard a **Victory Card**:\n\n+30 **Fish**\n+15 **Wisdom**\n+20 **Bravery**",
+    "orTitle": "Heck No",
+    "orText": "+3 **Fish**"
+  },
+  "malatang": {
+    "name": "Malatang",
+    "text": "If you have a \"Food\" item, your \"Hot\" items are worth +[6] **Victory Points**."
+  },
+  "ice_cream": {
+    "name": "Ice Cream",
+    "text": "If you have a \"Food\" item, your \"Cold\" items are worth +[6] **Victory Points**."
   }
 }
