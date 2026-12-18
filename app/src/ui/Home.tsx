@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useT } from '../i18n';
 import { useSession } from '../net/session';
 import { LangSwitch, Modal } from './common';
+import { CardBrowser } from './CardBrowser';
 
 export function Home() {
   const { t } = useT();
@@ -13,6 +14,7 @@ export function Home() {
   const [password, setPassword] = useState('');
   const [joinPw, setJoinPw] = useState<{ code: string; pw: string } | null>(null);
   const [soloBots, setSoloBots] = useState(3);
+  const [browsing, setBrowsing] = useState(false);
 
   useEffect(() => {
     if (s.conn === 'open') s.refreshRooms();
@@ -29,7 +31,10 @@ export function Home() {
         <h1 className="logo">
           <span className="logo-paw">🐾</span> {t('app.title')}
         </h1>
-        <LangSwitch />
+        <div className="row">
+          <button onClick={() => setBrowsing(true)}>📚 {t('home.cardList')}</button>
+          <LangSwitch />
+        </div>
       </header>
 
       <section className="panel">
@@ -122,6 +127,8 @@ export function Home() {
           </button>
         </Modal>
       )}
+
+      {browsing && <CardBrowser onClose={() => setBrowsing(false)} />}
 
       {joinPw && (
         <Modal title={t('home.password')} onClose={() => setJoinPw(null)}>

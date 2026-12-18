@@ -399,3 +399,12 @@ button.chip { cursor: pointer; }
   60% { transform: translateX(-4px); }
   80% { transform: translateX(3px); }
 }
+
+/* Card list (home screen) */
+.modal.wide.card-browser { max-width: 1180px; height: 90vh; }
+.cb-filters { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.75rem; position: sticky; top: 0; background: var(--panel); z-index: 2; padding-bottom: 0.5rem; }
+.cb-filters input { flex: 1; min-width: 160px; }
+.cb-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.cb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.9rem; justify-items: center; }
+.cb-cell { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; }
+.cb-copies { font-size: 0.75rem; color: var(--muted, #888); }

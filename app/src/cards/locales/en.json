@@ -869,7 +869,7 @@
   },
   "curiosity": {
     "name": "Curiosity",
-    "text": "**Killed the Cat:** Discard all your **Victory Cards**, then draw a new one for each card you discarded.",
+    "text": "**Killed the Cat:** Discard all your **Victory Cards**, then draw that many **+1**.",
     "orTitle": "Don't Open the Box",
     "orText": "+4 **Fish**"
   },

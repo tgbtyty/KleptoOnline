@@ -2043,15 +2043,19 @@ describe('2026-12-16 changes', () => {
     expect(itemDefOfId('takoyaki').tags).toContain('Hot');
   });
 
-  it('Curiosity: discard all Victory cards and draw that many new ones; OR +4 Fish', () => {
+  it('Curiosity: discard all Victory cards and draw that many +1; OR +4 Fish', () => {
     const s0 = newGame();
     const old = [giveVictory(s0, 'a', 'coward'), giveVictory(s0, 'a', 'goose')];
-    stackVictory(s0, 'sage', 'hoarder');
+    stackVictory(s0, 'sage', 'hoarder', 'villain');
     draw(s0, 'a', 'curiosity');
     const s = pick(s0, 'a');
-    expect(P(s, 'a').victory.map(def).sort()).toEqual(['hoarder', 'sage']);
+    expect(P(s, 'a').victory.map(def).sort()).toEqual(['hoarder', 'sage', 'villain']);
     for (const u of old) expect(s.victoryDiscard).toContain(u);
-    expect(stats(evt('curiosity', {}, 2), 'a').fish).toBe(15); // no Victory cards: nothing happens
+    // no Victory cards: draw 1
+    const z = newGame();
+    stackVictory(z, 'goose');
+    draw(z, 'a', 'curiosity');
+    expect(P(pick(z, 'a'), 'a').victory.map(def)).toEqual(['goose']);
     const t = newGame();
     draw(t, 'a', 'curiosity');
     expect(P(pick(t, 'a', 'or'), 'a').fish).toBe(19);

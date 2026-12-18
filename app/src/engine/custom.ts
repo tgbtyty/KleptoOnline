@@ -117,13 +117,14 @@ export const CUSTOM: Record<string, CustomFn> = {
 
   /** Curiosity: discard all your Victory cards and draw that many new ones. */
   redrawVictory: (e, p) => {
-    const old = [...p.victory];
-    if (!old.length) return;
+    // Discard all your Victory cards, then draw one more than you discarded.
     // Draw first, then discard, so a reshuffle can't hand the same cards back.
+    const old = [...p.victory];
     p.victory = [];
-    e.drawVictory(p, old.length);
+    e.drawVictory(p, old.length + 1, true);
     e.s.victoryDiscard.push(...old);
-    e.log('log.redrewVictory', { p: `p:${p.id}`, n: old.length }, p.id);
+    e.fx({ type: 'victoryDraw', pid: p.id, n: p.victory.length });
+    e.log('log.redrewVictory', { p: `p:${p.id}`, n: old.length, m: p.victory.length }, p.id);
   },
 
   /**
