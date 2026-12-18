@@ -48,7 +48,7 @@ const SINCE_PRINT = {
   orOps: { extreme_circumstances: [{ op: 'gain', res: 'fish', n: 4 }] } as Record<string, unknown>,
   addedTags: { stock_ticker: ['Stock'], takoyaki: ['Hot'] } as Record<string, string[]>,
   victoryVp: {
-    brave_warrior: 2, fisher_king: 50, goose: 35, the_greatest_hero: 50, villain: 50, smooth_brain: 45, hoarder: 3,
+    collector: 3, brave_warrior: 2, fisher_king: 50, goose: 35, the_greatest_hero: 50, villain: 50, smooth_brain: 45, hoarder: 3,
     legendary: 15, the_journey: 7, burning_ambition: 7, absolute_zero: 7, lord_of_the_mysteries: 8, tunnel_vision: 4,
     victorious_victories: 5, overlord: 500,
   } as Record<string, number>,
@@ -120,10 +120,10 @@ describe('data audit vs printed cards', () => {
 
 import { beforeEach } from 'vitest';
 import {
-  createGame, applyAction, applyHostAction, pendingDecision, paymentOptions, canActivate, slotCapacity, roundComplete,
+  createGame, applyAction, applyHostAction, pendingDecision, paymentOptions, canActivate, slotCapacity, roundComplete, teamsProblem,
 } from '../src/engine/engine';
 import { Rng } from '../src/engine/rng';
-import { itemEndGameVp, victoryValue } from '../src/engine/scoring';
+import { itemEndGameVp, teamScore, victoryValue } from '../src/engine/scoring';
 import { viewFor, HIDDEN } from '../src/engine/view';
 import { botAction } from '../src/engine/bots';
 import { victoryDefOf } from '../src/cards';
@@ -1443,11 +1443,12 @@ describe('Victory card values', () => {
     expect(vv(s, 'minimalist')).toBe(0);
   });
   it('Zen Garden: 3 per Calm item', () => expect(vv(g(['mittens', 'cuppa_tea', 'beanie']), 'zen_garden')).toBe(6));
-  it('Collector: 2 per 3 unique tags across items, incl. Weapon', () => {
-    // beanie: Cozy Daring; mittens: Cozy Calm Cold; wise pen: Weapon Calm Investment => 6 tags
-    expect(vv(g(['beanie', 'mittens', 'wise_pen']), 'collector')).toBe(4);
-    // + lasso: Western Adventure => 8 tags -> still 2 full sets of 3
-    expect(vv(g(['beanie', 'mittens', 'wise_pen', 'lasso']), 'collector')).toBe(4);
+  it('Collector: 3 per 5 unique tags across items, incl. Weapon', () => {
+    // beanie: Cozy Daring; mittens: Cozy Calm Cold; wise pen: Weapon Calm Investment => 6 tags -> 1 full set of 5
+    expect(vv(g(['beanie', 'mittens', 'wise_pen']), 'collector')).toBe(3);
+    // + lasso: Western Adventure => 8 tags -> still 1 full set
+    expect(vv(g(['beanie', 'mittens', 'wise_pen', 'lasso']), 'collector')).toBe(3);
+    expect(vv(g(['beanie', 'mittens']), 'collector')).toBe(0); // 4 tags
   });
   it('Champion of the Wild West: 7 per Western item', () => expect(vv(g(['cowboy_hat', 'lasso', 'beanie']), 'champion_of_the_wild_west')).toBe(14));
   it('Sail the Stars: each Aquatic item gives 1 per tag on it (Aquatic included)', () => {
@@ -2230,5 +2231,59 @@ describe('2026-12-17 changes', () => {
     expect(s.victoryDeck).toContain(old);
     expect(s.victoryDeck.length).toBe(before - 2 + 1);
     expect(s.victoryDiscard).toEqual([]);
+  });
+});
+
+describe('teams mode', () => {
+  const four = (teams: (number | undefined)[]) =>
+    teams.map((team, i) => ({ id: 'abcd'[i], name: 'ABCD'[i], isBot: false, team }));
+
+  it('needs two teams of the same size', () => {
+    expect(() => createGame(four([0, 0, 0, 1]), 1, { mode: 'teams' })).toThrow('err.teamsUneven');
+    expect(() => createGame(four([0, 1, 0, undefined]), 1, { mode: 'teams' })).toThrow('err.teamsUnassigned');
+    expect(teamsProblem([0, 1])).toBeNull();
+    const s = createGame(four([0, 1, 1, 0]), 1, { mode: 'teams' });
+    expect(s.players.map((p) => p.team)).toEqual([0, 1, 1, 0]);
+    // classic games ignore teams
+    expect(createGame(four([0, 0, 0, 1]), 1).players.every((p) => p.team === undefined)).toBe(true);
+  });
+
+  it('team score is the geometric mean of the totals', () => {
+    expect(teamScore([30, 60, 120])).toBeCloseTo(60);
+    expect(teamScore([40, 90])).toBeCloseTo(60);
+    expect(teamScore([0, 200])).toBe(0);
+  });
+
+  it('you can see your teammates\' Victory cards, not the other team\'s', () => {
+    const s = createGame(four([0, 1, 0, 1]), 3, { mode: 'teams' });
+    const v = viewFor(s, 'a');
+    expect(v.players.find((p) => p.id === 'c')!.victory).toEqual(P(s, 'c').victory);
+    expect(v.players.find((p) => p.id === 'b')!.victory.every((u) => u === HIDDEN)).toBe(true);
+  });
+
+  it('a Spar can only target the other team', () => {
+    let s = createGame(four([0, 1, 0, 1]), 3, { mode: 'teams' });
+    for (const p of s.players) s = answer(s, p.id, (dec(s, p.id) as Extract<Decision, { type: 'chooseVictory' }>).options.slice(0, 2));
+    draw(s, 'a', 'spar_fish');
+    s = pick(s, 'a');
+    expect(dec(s, 'a')).toMatchObject({ type: 'chooseOpponent', options: ['b', 'd'] });
+  });
+
+  it('end of game: team results, best first', () => {
+    let s = createGame(four([0, 1, 0, 1]), 3, { mode: 'teams' });
+    for (const p of s.players) s = answer(s, p.id, (dec(s, p.id) as Extract<Decision, { type: 'chooseVictory' }>).options.slice(0, 2));
+    for (const p of s.players) p.victory = [];
+    set(s, 'a', { vp: 10 }); set(s, 'c', { vp: 40 }); set(s, 'b', { vp: 25 }); set(s, 'd', { vp: 25 });
+    s = finish(s);
+    expect(s.teamFinal).toEqual([
+      { team: 1, members: ['b', 'd'], score: 25 },
+      { team: 0, members: ['a', 'c'], score: 20 },
+    ]);
+  });
+
+  it('a bot taking over a seat plays at Regular level', () => {
+    const s = createGame(four([0, 1, 0, 1]), 3, { mode: 'teams' });
+    const r = applyHostAction(s, { type: 'setBot', pid: 'a', isBot: true });
+    expect(P(r.state, 'a').botLevel).toBe('regular');
   });
 });

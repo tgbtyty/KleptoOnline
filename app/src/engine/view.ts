@@ -24,11 +24,14 @@ function redactDecision(d: Decision | null): Decision | null {
 
 export function viewFor(s: GameState, pid: string): GameView {
   const reveal = s.phase === 'gameOver';
+  const viewer = s.players.find((p) => p.id === pid);
+  // Teams mode: you can always see your teammates' Victory cards.
+  const mate = (p: PlayerState) => s.options.mode === 'teams' && !!viewer && viewer.team !== undefined && p.team === viewer.team;
   const players: PlayerState[] = s.players.map((p) => {
     if (p.id === pid || reveal) return p;
     return {
       ...p,
-      victory: p.victory.map(() => HIDDEN),
+      victory: mate(p) ? p.victory : p.victory.map(() => HIDDEN),
       resolutions: p.resolutions.map((r) => ({ ...r, frames: [], pendingOp: undefined, ctx: { ...r.ctx, vars: {} }, pending: redactDecision(r.pending) })),
     };
   });

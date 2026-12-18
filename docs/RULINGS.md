@@ -141,7 +141,7 @@ The designer changed these numbers and cards after the DEC 2026 print. The print
 
 | # | Ruling | Status |
 |---|--------|--------|
-| 9.1 | Victory cards: Collector 2 VP per 3 unique tags (full sets only). Brave Warrior 2 per Daring item. Fisher King 50 VP at 100+ Fish. Goose 35. Greatest Hero 50 VP at 200+ Bravery. Villain 50. Smooth Brain 45. Hoarder 3 per 2 items. Legendary 15 per Mythical. The Journey, Burning Ambition and Absolute Zero 7 per pair. Lord of the Mysteries +8. Tunnel Vision 150+ Bravery, +4. Meditation 50+ Wisdom. Successful Investing 120+ Fish. Victorious Victories 5 each. Overlord 500. "100+", "200+" and similar thresholds are inclusive. | Designer decided |
+| 9.1 | Victory cards: Collector 3 VP per 5 unique tags (full sets only; was 2 per 3 until 2026-12-17). Brave Warrior 2 per Daring item. Fisher King 50 VP at 100+ Fish. Goose 35. Greatest Hero 50 VP at 200+ Bravery. Villain 50. Smooth Brain 45. Hoarder 3 per 2 items. Legendary 15 per Mythical. The Journey, Burning Ambition and Absolute Zero 7 per pair. Lord of the Mysteries +8. Tunnel Vision 150+ Bravery, +4. Meditation 50+ Wisdom. Successful Investing 120+ Fish. Victorious Victories 5 each. Overlord 500. "100+", "200+" and similar thresholds are inclusive. | Designer decided |
 | 9.2 | Tarot: The Empress draws 2 Victory cards, then discards any 2. The Emperor gives 10 VP. Temperance gives 3 Fish per item, still max 50. The Sun costs 13, The Moon 5, The Magician 15. | Designer decided |
 | 9.3 | Judgement: Event cards don't count toward the 5 most recent discards. Battles and items do. | Designer decided |
 | 9.4 | The Lovers (rework): choose another player; you both end up with the average of your Fish. If the total is odd, the player who used the card gets the extra Fish. | Designer decided |
@@ -164,6 +164,18 @@ The designer changed these numbers and cards after the DEC 2026 print. The print
 | 10.4 | New event **Ultimate Sacrifice**: discard a Victory card (your choice), then +30 Fish, +15 Wisdom, +20 Bravery. With no Victory card, nothing happens. OR "Heck No": +3 Fish. One copy. | Designer decided / no-card case and copy count are defaults |
 | 10.5 | New Victory cards **Malatang** and **Ice Cream**: if you have a Food item, each Hot (Malatang) or Cold (Ice Cream) item is worth +6 VP. An item that is Food and Hot counts for both the condition and the bonus. One copy each; the Victory deck has 53 cards. | Designer decided / details are defaults |
 | 10.6 | Brave Collar's running total shows the Fish price it replaced (half price if you also have a Discount Ticket). Exotic Collar shows the VP it is currently worth. | Designer decided |
+
+## 11. Teams mode and bot levels (2026-12-18)
+
+| # | Ruling | Status |
+|---|--------|--------|
+| 11.1 | **Teams mode** is picked when creating a room (or in the lobby, or for solo play). There are exactly two teams, A and B, of the same size (bots count). 1v1 is allowed. | Designer decided / two teams only and 1v1 are defaults |
+| 11.2 | **Team score** = the geometric mean of the members' final totals: (A × B × …)^(1/n). A member with 0 (or less) makes the team score 0. Higher team score wins; equal scores tie. | Designer decided / ≤0 handling is a default |
+| 11.3 | You can always see your teammates' Victory cards (including the ones they're choosing between). The other team's stay hidden until the end. | Designer decided |
+| 11.4 | A **Spar** can only target the other team. Other "choose a player" effects (Kingmaker, The Lovers, Death, Justice, Gift Exchange…) can target anyone, teammates included. | Default |
+| 11.5 | Teammates trade freely like any players (Items and Fish). There's a team-only chat channel. | Default |
+| 11.6 | Every other rule is unchanged. Each player still has their own Victory cards and score. | Default |
+| 11.7 | **Bot levels:** Beginner (the original bots), Regular and Challenge. Regular and Challenge plan around their Victory cards. They try each choice on a copy of the game in which the decks are reshuffled and the dice re-seeded, and they never look at the other team's (or opponents') Victory cards. Challenge bots also handle Mythical Staff / Takoyaki before rolls, watch the leaders, and in Teams mode give items and Fish to teammates when it raises the team score. A bot that takes over for a disconnected player plays at Regular level. | Designer decided / details are defaults |
 
 ## Open questions for the designer
 

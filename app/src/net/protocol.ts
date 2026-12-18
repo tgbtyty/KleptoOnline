@@ -20,16 +20,17 @@ export interface RoomInfo {
   started: boolean;
   hasPassword: boolean;
   version: number; // PROTOCOL_VERSION of host
+  mode?: 'classic' | 'teams'; // older relays leave it out
 }
 
 /** Client -> Server */
 export type ClientMsg =
   | { t: 'hello'; version: number; token: string } // token: persistent per-browser id (localStorage)
   | { t: 'list' } // request public room list
-  | { t: 'create'; name: string; roomName: string; maxPlayers: number; password?: string }
+  | { t: 'create'; name: string; roomName: string; maxPlayers: number; password?: string; mode?: 'classic' | 'teams' }
   | { t: 'join'; code: string; name: string; password?: string }
   | { t: 'leave' }
-  | { t: 'updateRoom'; info: Partial<Pick<RoomInfo, 'name' | 'maxPlayers' | 'started'>> } // host only
+  | { t: 'updateRoom'; info: Partial<Pick<RoomInfo, 'name' | 'maxPlayers' | 'started' | 'mode'>> } // host only
   | { t: 'kick'; peerId: string } // host only
   | { t: 'toHost'; data: unknown } // non-host -> host
   | { t: 'toPeer'; peerId: string; data: unknown } // host -> one peer

@@ -73,7 +73,7 @@
   },
   "collector": {
     "name": "Collector",
-    "text": "[2] **Victory Points** for each 3 unique tags amongst your cards."
+    "text": "[3] **Victory Points** for each 5 unique tags amongst your cards."
   },
   "clone": {
     "name": "Clone",

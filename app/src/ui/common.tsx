@@ -51,6 +51,7 @@ export function useFmt() {
   const name = (pid: string) =>
     view?.players.find((p) => p.id === pid)?.name ?? lobby?.seats.find((s) => s.id === pid)?.name ?? pid;
   const val = (k: string, v: string | number, params: Record<string, string | number>): string => {
+    if (k === 'team') return t(`team.${v}`);
     if (typeof v === 'number') return String(v);
     if (v.startsWith('p:')) return name(v.slice(2));
     if (v.startsWith('c:')) return tc(defIdOf(v.slice(2)), 'name') || v.slice(2);
@@ -203,4 +204,10 @@ export function Res({ res, n, big }: { res: Resource; n: number; big?: boolean }
         )}
     </span>
   );
+}
+
+/** "Team A" / "Team B" with its colour. */
+export function TeamBadge({ team, small }: { team: number; small?: boolean }) {
+  const { t } = useT();
+  return <span className={`team-badge team-${team} ${small ? 'small' : ''}`}>{t(`team.${team}`)}</span>;
 }

@@ -13,11 +13,11 @@ import {
   type Cond, type ItemDef, type Mods, type Num, type Op, type Resource, type Slot, type Trigger, type TriggerEvent,
 } from '../cards';
 import { Rng } from './rng';
-import { compare, scoreAll, tagCount, victoryValue } from './scoring';
+import { compare, scoreAll, tagCount, teamScores, victoryValue } from './scoring';
 import { CUSTOM, canActivateCustom, recentDiscards } from './custom';
 import {
   DEFAULT_OPTIONS,
-  type Action, type AnyOp, type Ctx, type Decision, type Frame, type Fx, type GameOptions, type GameState,
+  type Action, type AnyOp, type BotLevel, type Ctx, type Decision, type Frame, type Fx, type GameOptions, type GameState,
   type HostAction, type PaymentOption, type PlayerState, type Resolution, type Trade,
 } from './types';
 
@@ -28,6 +28,8 @@ const fail = (key: string): never => {
 };
 
 const PLAYER_COLORS = ['#e4572e', '#2e86ab', '#7bb661', '#f3a712', '#a05195', '#29bf9f', '#ef6f9a', '#6c757d'];
+/** Teams mode: warm colours for Team A, cool ones for Team B. */
+const TEAM_COLORS = [['#e4572e', '#f3a712', '#ef6f9a', '#c0392b'], ['#2e86ab', '#29bf9f', '#7bb661', '#6c5ce7']];
 const LOG_LIMIT = 400;
 const FX_LIMIT = 60;
 
@@ -37,11 +39,33 @@ export interface NewPlayer {
   id: string;
   name: string;
   isBot: boolean;
+  /** Teams mode: 0 or 1. */
+  team?: number;
+  botLevel?: BotLevel;
+}
+
+/** Teams mode needs two non-empty teams of the same size. Returns an error key or null. */
+export function teamsProblem(teams: (number | undefined)[]): string | null {
+  const a = teams.filter((t) => t === 0).length, b = teams.filter((t) => t === 1).length;
+  if (a + b !== teams.length) return 'err.teamsUnassigned';
+  if (!a || a !== b) return 'err.teamsUneven';
+  return null;
+}
+
+/** Same team (teams mode only). */
+export function sameTeam(s: { options: { mode?: string } }, a: PlayerState, b: PlayerState): boolean {
+  return s.options.mode === 'teams' && a.team !== undefined && a.team === b.team;
 }
 
 export function createGame(players: NewPlayer[], seed: number, opts: Partial<GameOptions> = {}): GameState {
   if (players.length < 2) fail('err.needTwoPlayers');
   const options = { ...DEFAULT_OPTIONS, ...opts };
+  const teams = options.mode === 'teams';
+  if (teams) {
+    const problem = teamsProblem(players.map((p) => p.team));
+    if (problem) fail(problem);
+  }
+  const teamIdx = [0, 0];
   const s: GameState = {
     version: 1,
     seed,
@@ -54,7 +78,9 @@ export function createGame(players: NewPlayer[], seed: number, opts: Partial<Gam
       id: np.id,
       name: np.name,
       isBot: np.isBot,
-      color: PLAYER_COLORS[i % PLAYER_COLORS.length],
+      color: teams ? TEAM_COLORS[np.team!][teamIdx[np.team!]++ % 4] : PLAYER_COLORS[i % PLAYER_COLORS.length],
+      ...(teams ? { team: np.team } : {}),
+      ...(np.botLevel ? { botLevel: np.botLevel } : {}),
       connected: true,
       fish: options.startingFish,
       bravery: 0,
@@ -563,7 +589,8 @@ export class Engine {
         return { type: 'roll', dice: Math.max(0, this.num(p, op.dice ?? 1, ctx)), card: f.src ?? ctx.card };
       }
       case 'spar': {
-        const opps = this.opponents(p);
+        // Teams mode: you can only Spar the other team.
+        const opps = this.opponents(p).filter((q) => !sameTeam(this.s, p, q));
         if (!opps.length) return;
         return { type: 'chooseOpponent', reason: 'pick.spar', options: opps.map((q) => q.id) };
       }
@@ -1140,9 +1167,12 @@ export class Engine {
       case 'setConnected':
         this.player(a.pid).connected = a.connected;
         return;
-      case 'setBot':
-        this.player(a.pid).isBot = a.isBot;
+      case 'setBot': {
+        const p = this.player(a.pid);
+        p.isBot = a.isBot;
+        if (a.isBot) p.botLevel ??= 'regular'; // a stand-in for a human plays reasonably well
         return;
+      }
       case 'advanceRound':
         if (!roundComplete(this.s)) fail('err.roundNotComplete');
         this.startRound();
@@ -1198,7 +1228,12 @@ export class Engine {
         }
         s.final = scoreAll(s);
         s.phase = 'gameOver';
-        this.log('log.gameOver', { p: `p:${s.final[0].pid}`, n: s.final[0].total });
+        if (s.options.mode === 'teams') {
+          s.teamFinal = teamScores(s);
+          const [a, b] = s.teamFinal;
+          if (a.score === b.score) this.log('log.teamTie', { n: a.score });
+          else this.log('log.teamGameOver', { team: a.team, n: a.score, m: b.score });
+        } else this.log('log.gameOver', { p: `p:${s.final[0].pid}`, n: s.final[0].total });
         return true;
       default:
         return false;

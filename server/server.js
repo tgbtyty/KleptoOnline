@@ -84,6 +84,7 @@ function log(...args) {
  * @property {number} maxPlayers
  * @property {string|null} password
  * @property {boolean} started
+ * @property {'classic'|'teams'} mode
  * @property {number} version
  * @property {Map<string,string>} members  token -> name of non-host players (kept while offline so they can rejoin)
  * @property {Set<string>} banned          tokens kicked by the host
@@ -180,6 +181,11 @@ export function startServer(opts = {}) {
     return out;
   }
 
+  /** Game mode shown in the room list ('classic' or 'teams'). */
+  function cleanMode(m) {
+    return m === 'teams' ? 'teams' : 'classic';
+  }
+
   /** Public view of a room. Never includes the password. */
   function roomInfo(room) {
     return {
@@ -191,6 +197,7 @@ export function startServer(opts = {}) {
       started: room.started,
       hasPassword: !!room.password,
       version: room.version,
+      mode: room.mode,
     };
   }
 
@@ -329,6 +336,7 @@ export function startServer(opts = {}) {
       maxPlayers: clampPlayers(msg.maxPlayers),
       password: pw ? pw : null,
       started: false,
+      mode: cleanMode(msg.mode),
       version: PROTOCOL_VERSION,
       members: new Map(),
       banned: new Set(),
@@ -413,6 +421,7 @@ export function startServer(opts = {}) {
     if (info.name !== undefined) room.name = cleanString(info.name, MAX_ROOM_NAME_LEN, room.name);
     if (info.maxPlayers !== undefined) room.maxPlayers = clampPlayers(info.maxPlayers);
     if (info.started !== undefined) room.started = !!info.started;
+    if (info.mode !== undefined) room.mode = cleanMode(info.mode);
     roomsChanged();
   }
 

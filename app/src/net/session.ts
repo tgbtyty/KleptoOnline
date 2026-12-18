@@ -9,7 +9,7 @@ import { connection, type ConnStatus, type Connection } from './connection';
 import { HostController, loadSavedHost, clearSavedHost } from './host';
 import type { HostMsg, Lobby, PeerMsg } from './messages';
 import type { RoomInfo, ServerMsg } from './protocol';
-import type { Action } from '../engine/types';
+import type { Action, BotLevel, GameMode } from '../engine/types';
 import type { GameView } from '../engine/view';
 
 const SESSION_KEY = 'kk.session';
@@ -22,6 +22,7 @@ export interface ChatLine {
   from: string;
   text: string;
   at: number;
+  team?: boolean;
 }
 
 interface SessionState {
@@ -41,15 +42,17 @@ interface SessionState {
 
   setName(n: string): void;
   refreshRooms(): void;
-  createRoom(roomName: string, maxPlayers: number, password?: string): void;
+  createRoom(roomName: string, maxPlayers: number, password?: string, mode?: GameMode): void;
   joinRoom(code: string, password?: string): void;
   leave(): void;
   sendAction(a: Action): void;
-  sendChat(text: string): void;
+  sendChat(text: string, team?: boolean): void;
+  /** Lobby, teams mode: move yourself to a team. */
+  setTeam(team: number): void;
   showError(key: string): void;
   host(): HostController | null;
   /** Play alone against bots in this browser — no server needed. */
-  startOffline(bots: number): void;
+  startOffline(bots: number, level?: BotLevel, mode?: GameMode): void;
   /** Give up on rejoining a room after a reload. */
   cancelRejoin(): void;
 }
@@ -64,6 +67,8 @@ function savedSession(): SavedSession | null {
 
 let hostCtl: HostController | null = null;
 let seq = 0;
+/** Mode picked in "Create room", used when the relay confirms the room. */
+let pendingMode: GameMode = 'classic';
 
 export const useSession = create<SessionState>((set, get) => ({
   conn: 'connecting',
@@ -89,8 +94,9 @@ export const useSession = create<SessionState>((set, get) => ({
   refreshRooms() {
     connection.send({ t: 'list' });
   },
-  createRoom(roomName, maxPlayers, password) {
-    connection.send({ t: 'create', name: get().name || 'Host', roomName, maxPlayers, password: password || undefined });
+  createRoom(roomName, maxPlayers, password, mode = 'classic') {
+    pendingMode = mode;
+    connection.send({ t: 'create', name: get().name || 'Host', roomName, maxPlayers, password: password || undefined, mode });
   },
   joinRoom(code, password) {
     connection.send({ t: 'join', code: code.trim().toUpperCase(), name: get().name || 'Kitty', password: password || undefined });
@@ -109,24 +115,29 @@ export const useSession = create<SessionState>((set, get) => ({
       connection.send({ t: 'toHost', data: { t: 'action', action: a, seq: ++seq } satisfies PeerMsg });
     }
   },
-  sendChat(text) {
+  sendChat(text, team) {
     const { role } = get();
-    if (role === 'host' && hostCtl) hostCtl.chat(hostCtl.myId, text);
-    else connection.send({ t: 'toHost', data: { t: 'chat', text } satisfies PeerMsg });
+    if (role === 'host' && hostCtl) hostCtl.chat(hostCtl.myId, text, team);
+    else connection.send({ t: 'toHost', data: { t: 'chat', text, team } satisfies PeerMsg });
+  },
+  setTeam(team) {
+    const { role } = get();
+    if (role === 'host' && hostCtl) hostCtl.setTeam(hostCtl.myId, team);
+    else connection.send({ t: 'toHost', data: { t: 'setTeam', team } satisfies PeerMsg });
   },
   showError(key) {
     set({ toast: { key, at: Date.now() } });
   },
   host: () => hostCtl,
-  startOffline(bots) {
+  startOffline(bots, level = 'regular', mode = 'classic') {
     hostCtl?.dispose();
     const fake = new OfflineConnection();
     const room = soloRoom(get().name);
     clearSavedHost();
     sessionStorage.setItem(SESSION_KEY, JSON.stringify({ code: 'SOLO', role: 'host' } satisfies SavedSession));
     set({ role: 'host', room, hostAway: false });
-    hostCtl = new HostController(fake as unknown as Connection, hostCallbacks(), room, get().name || 'You', null);
-    for (let i = 0; i < bots; i++) hostCtl.addBot();
+    hostCtl = new HostController(fake as unknown as Connection, hostCallbacks(), room, get().name || 'You', null, mode);
+    for (let i = 0; i < bots; i++) hostCtl.addBot(level);
   },
   cancelRejoin() {
     sessionStorage.removeItem(SESSION_KEY);
@@ -163,7 +174,7 @@ function hostCallbacks() {
     onLobby: (lobby: Lobby) => useSession.setState({ lobby: { ...lobby, seats: lobby.seats.map((s) => ({ ...s })) } }),
     onView: (view: GameView | null) => useSession.setState({ view }),
     onError: (key: string) => useSession.getState().showError(key),
-    onChat: (from: string, text: string, at: number) => useSession.setState((s) => ({ chat: [...s.chat.slice(-99), { from, text, at }] })),
+    onChat: (from: string, text: string, at: number, team?: boolean) => useSession.setState((s) => ({ chat: [...s.chat.slice(-99), { from, text, at, team }] })),
   };
 }
 
@@ -186,6 +197,7 @@ function becomeHost(room: RoomInfo) {
     room,
     useSession.getState().name || 'Host',
     saved,
+    pendingMode,
   );
 }
 
@@ -245,7 +257,7 @@ function onServer(m: ServerMsg) {
       if (d.t === 'lobby') useSession.setState({ lobby: d.lobby });
       else if (d.t === 'view') useSession.setState({ view: d.view });
       else if (d.t === 'error') st.showError(d.key);
-      else if (d.t === 'chat') useSession.setState((s) => ({ chat: [...s.chat.slice(-99), { from: d.from, text: d.text, at: d.at }] }));
+      else if (d.t === 'chat') useSession.setState((s) => ({ chat: [...s.chat.slice(-99), { from: d.from, text: d.text, at: d.at, team: d.team }] }));
       return;
     }
   }

@@ -98,7 +98,12 @@ export interface PlayerState {
   vp: number;
 
   items: string[]; // card uids
-  victory: string[]; // card uids (hidden from others)
+  victory: string[]; // card uids (hidden from others; visible to teammates)
+
+  /** Teams mode: 0 = Team A, 1 = Team B. Undefined in classic games. */
+  team?: number;
+  /** How a bot plays (also used when a bot takes over a seat). */
+  botLevel?: BotLevel;
 
   drawn: string | null; // card drawn this round
   picked: boolean; // has chosen an option for `drawn`
@@ -154,7 +159,20 @@ export interface FinalScore {
   lines: ScoreLine[];
 }
 
+export type GameMode = 'classic' | 'teams';
+export type BotLevel = 'beginner' | 'regular' | 'challenge';
+export const BOT_LEVELS: BotLevel[] = ['beginner', 'regular', 'challenge'];
+
+/** Teams mode result: the team score is the geometric mean of its members' totals. */
+export interface TeamScore {
+  team: number;
+  score: number;
+  members: string[];
+}
+
 export interface GameOptions {
+  /** 'teams': two equal teams; a team scores (A × B × …)^(1/n). */
+  mode: GameMode;
   startingFish: number;
   victoryKeep: number; // keep 2 of 3 at setup
   victoryDrawSetup: number;
@@ -165,6 +183,7 @@ export interface GameOptions {
 }
 
 export const DEFAULT_OPTIONS: GameOptions = {
+  mode: 'classic',
   startingFish: 25,
   victoryKeep: 2,
   victoryDrawSetup: 3,
@@ -202,6 +221,8 @@ export interface GameState {
    */
   stats: Record<string, Record<string, number>>;
   final: FinalScore[] | null;
+  /** Teams mode: team results, best first. */
+  teamFinal?: TeamScore[] | null;
 
   nextId: number;
 }

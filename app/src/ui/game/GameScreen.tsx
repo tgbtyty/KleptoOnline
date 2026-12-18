@@ -5,7 +5,8 @@ import type { PlayerState } from '../../engine/types';
 import type { GameView } from '../../engine/view';
 import { useSession } from '../../net/session';
 import { CardChip, CardHoverName, CardView } from '../CardView';
-import { LangSwitch, Modal, Res, RichText, useFmt } from '../common';
+import { LangSwitch, Modal, Res, RichText, TeamBadge, useFmt } from '../common';
+import { scorePlayer, teamScore } from '../../engine/scoring';
 import { DecisionPanel, RollPanel } from './DecisionPanel';
 import { CardBrowser } from '../CardBrowser';
 import { ActivatableDialog, DiscardDialog, ItemsDialog, StaffPicker, TradeDialog, TradeOffers, VictoryDialog } from './Dialogs';
@@ -209,6 +210,10 @@ function OpponentPanel({ p, dense }: { p: PlayerState; dense?: boolean }) {
   const glow = useFx((s) => s.glow);
   const othersGlow = others.some((u) => glow[u]);
   const slotted = LIMITED_SLOTS.flatMap((slot: Slot) => p.items.filter((u) => itemDefOf(u).slot === slot));
+  const me = view.players.find((q) => q.id === view.me);
+  const teams = view.options.mode === 'teams';
+  const mate = teams && me?.team === p.team;
+  const [vcs, setVcs] = useState(false);
   const foot = (
     <div className="opp-foot">
       <button className={`small-btn ${othersGlow ? 'glow-btn' : ''}`} onClick={() => setItems(true)} title={t('ui.itemsOf', { name: p.name })}>
@@ -227,8 +232,9 @@ function OpponentPanel({ p, dense }: { p: PlayerState; dense?: boolean }) {
     </div>
   );
   return (
-    <div className={`opp ${dense ? 'dense' : ''}`} id={`player-${p.id}`} style={{ borderColor: p.color }}>
+    <div className={`opp ${dense ? 'dense' : ''} ${mate ? 'mate' : ''}`} id={`player-${p.id}`} style={{ borderColor: p.color }}>
       <div className="opp-head">
+        {teams && p.team !== undefined && <TeamBadge team={p.team} small />}
         <b className="opp-name" style={{ color: p.color }} title={p.name}>
           {p.isBot ? '🤖' : '🐱'} {p.name}
         </b>
@@ -239,9 +245,15 @@ function OpponentPanel({ p, dense }: { p: PlayerState; dense?: boolean }) {
         <Res res="bravery" n={p.bravery} />
         <Res res="wisdom" n={p.wisdom} />
         <Res res="vp" n={p.vp} />
-        <span className="small opp-vc" title={t('ui.victoryCards')}>
-          🏆{p.victory.length}
-        </span>
+        {mate ? (
+          <button className="small opp-vc link-btn" title={t('ui.seeTeammateCards')} onClick={() => setVcs(true)}>
+            🏆{p.victory.length}
+          </button>
+        ) : (
+          <span className="small opp-vc" title={t('ui.victoryCards')}>
+            🏆{p.victory.length}
+          </span>
+        )}
       </div>
       {dense ? (
         <div className="opp-dense">
@@ -276,6 +288,7 @@ function OpponentPanel({ p, dense }: { p: PlayerState; dense?: boolean }) {
         </div>
       )}
       {items && <ItemsDialog pid={p.id} onClose={() => setItems(false)} />}
+      {vcs && <VictoryDialog focus={p.id} onClose={() => setVcs(false)} />}
       {trade && <TradeDialog initialTo={p.id} onClose={() => setTrade(false)} />}
     </div>
   );
@@ -445,6 +458,7 @@ function MyBoard({ compact }: { compact: boolean }) {
   return (
     <div className="my-board" id={`player-${me.id}`} style={{ borderColor: me.color }}>
       <div className="my-head">
+        {view.options.mode === 'teams' && me.team !== undefined && <TeamNow />}
         <b style={{ color: me.color }}>🐱 {me.name}</b>
         <div className="stats big">
           <Res res="fish" n={me.fish} big />
@@ -498,9 +512,23 @@ function MyBoard({ compact }: { compact: boolean }) {
   );
 }
 
+/** Teams mode: your team and its score if the game ended now (you can see your teammates' cards). */
+function TeamNow() {
+  const view = useView();
+  const me = useMe();
+  const { t } = useFmt();
+  const s = asState(view);
+  const totals = view.players.filter((p) => p.team === me.team).map((p) => scorePlayer(s, p).total);
+  return (
+    <span className="team-now" title={t('ui.teamNowHint')}>
+      <TeamBadge team={me.team!} /> <span className="small">{t('ui.teamNow')}: <b>{teamScore(totals).toFixed(1)} ⭐</b></span>
+    </span>
+  );
+}
+
 /* ───────────────────────── log & chat ───────────────────────── */
 
-const PHASE_KEYS = new Set(['log.gameStart', 'log.phaseSelection', 'log.phaseMid', 'log.phaseFinal', 'log.phaseScoring', 'log.gameOver']);
+const PHASE_KEYS = new Set(['log.gameStart', 'log.phaseSelection', 'log.phaseMid', 'log.phaseFinal', 'log.phaseScoring', 'log.gameOver', 'log.teamGameOver', 'log.teamTie']);
 
 function SidePanel() {
   const view = useView();
@@ -508,6 +536,8 @@ function SidePanel() {
   const { chat, sendChat } = useSession();
   const [tab, setTab] = useState<'log' | 'chat'>('log');
   const [text, setText] = useState('');
+  const [teamChat, setTeamChat] = useState(false);
+  const teams = view.options.mode === 'teams';
   const [mineOnly, setMineOnly] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const lastLogId = view.log[view.log.length - 1]?.id;
@@ -582,8 +612,8 @@ function SidePanel() {
               );
             })
           : chat.map((c, i) => (
-              <div key={i} className="chat-line">
-                <b style={{ color: color(c.from) }}>{name(c.from)}:</b> {c.text}
+              <div key={i} className={`chat-line ${c.team ? 'team-line' : ''}`}>
+                {c.team && <span className="badge">{t('chat.team')}</span>} <b style={{ color: color(c.from) }}>{name(c.from)}:</b> {c.text}
               </div>
             ))}
         {tab === 'chat' && chat.length === 0 && <p className="muted small">{t('ui.chatEmpty')}</p>}
@@ -593,11 +623,16 @@ function SidePanel() {
           className="chat-form"
           onSubmit={(e) => {
             e.preventDefault();
-            if (text.trim()) sendChat(text.trim());
+            if (text.trim()) sendChat(text.trim(), teams && teamChat);
             setText('');
           }}
         >
-          <input value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder={t('ui.chatPlaceholder')} />
+          {teams && (
+            <button type="button" className={`small-btn ${teamChat ? 'primary' : ''}`} title={t('chat.teamHint')} onClick={() => setTeamChat(!teamChat)}>
+              {teamChat ? t('chat.team') : t('chat.all')}
+            </button>
+          )}
+          <input value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder={t(teams && teamChat ? 'chat.teamPlaceholder' : 'ui.chatPlaceholder')} />
         </form>
       )}
     </aside>
@@ -608,7 +643,7 @@ function SidePanel() {
 
 function GameOver() {
   const view = useView();
-  const { fmt, t, name } = useFmt();
+  const { t, name } = useFmt();
   const leave = useSession((s) => s.leave);
   const [hidden, setHidden] = useState(false);
   if (!view.final) return null;
@@ -618,6 +653,7 @@ function GameOver() {
         🏆 {t('over.showScores')}
       </button>
     );
+  if (view.teamFinal) return <TeamGameOver onHide={() => setHidden(true)} />;
   const top = view.final[0].total;
   const winners = view.final.filter((f) => f.total === top);
   return (
@@ -638,38 +674,106 @@ function GameOver() {
         })}
       </div>
       <div className="scores">
-        {view.final.map((f) => {
-          const p = view.players.find((q) => q.id === f.pid);
-          const place = view.final!.filter((x) => x.total > f.total).length;
+        {view.final.map((f) => (
+          <ScoreRow key={f.pid} f={f} place={view.final!.filter((x) => x.total > f.total).length} />
+        ))}
+      </div>
+      <button className="primary" onClick={leave}>
+        {t('over.backHome')}
+      </button>
+    </Modal>
+  );
+}
+
+/** One player's final score with the line-by-line breakdown. */
+function ScoreRow({ f, place, collapsed }: { f: NonNullable<GameView['final']>[number]; place?: number; collapsed?: boolean }) {
+  const view = useView();
+  const { fmt, t, name } = useFmt();
+  const [open, setOpen] = useState(!collapsed);
+  const p = view.players.find((q) => q.id === f.pid);
+  return (
+    <div className={`score-row ${f.pid === view.me ? 'me' : ''}`}>
+      <div className="score-head" onClick={collapsed ? () => setOpen(!open) : undefined} style={collapsed ? { cursor: 'pointer' } : undefined}>
+        {place !== undefined && <span className="place">{['🥇', '🥈', '🥉'][place] ?? place + 1}</span>}
+        <b style={{ color: p?.color }}>{name(f.pid)}</b>
+        <span className="total">{f.total} ⭐</span>
+        {collapsed && <span className="muted small">{open ? '▲' : '▼'}</span>}
+      </div>
+      {open && (
+        <ul className="breakdown">
+          {f.lines.map((l, k) => {
+            const isCard = l.source !== 'vp' && l.source !== 'items';
+            if (!isCard && l.points === 0 && l.source === 'items') return null;
+            return (
+              <li key={k} className={isCard ? 'bd-card' : ''}>
+                <span className="bd-label">
+                  {isCard && <CardView uid={l.source} size="xs" noPrint zoomable />}
+                  <span>
+                    {fmt(l.label, l.params)}
+                    {l.params?.copy && <span className="muted small"> → {t('over.copies', { card: fmt('score.card', { card: l.params.copy }) })}</span>}
+                  </span>
+                </span>
+                <b>{l.points}</b>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** Teams mode results: the winning team, each team's score formula, then every player's breakdown. */
+function TeamGameOver({ onHide }: { onHide: () => void }) {
+  const view = useView();
+  const { t, name } = useFmt();
+  const leave = useSession((s) => s.leave);
+  const teams = view.teamFinal!;
+  const me = view.players.find((p) => p.id === view.me);
+  const tie = teams[0].score === teams[1].score;
+  const totalOf = (pid: string) => view.final!.find((f) => f.pid === pid)!.total;
+  return (
+    <Modal title={`🏆 ${t('over.title')}`} wide className="gameover" onMinimize={onHide}>
+      <h2 className="center">
+        {tie ? t('over.teamTie', { n: teams[0].score.toFixed(1) }) : t('over.teamWinner', { team: t(`team.${teams[0].team}`), n: teams[0].score.toFixed(1), m: teams[1].score.toFixed(1) })}
+      </h2>
+      {me?.team !== undefined && !tie && (
+        <p className="center">{me.team === teams[0].team ? `🎉 ${t('over.yourTeamWon')}` : t('over.yourTeamLost')}</p>
+      )}
+      <div className="team-results">
+        {teams.map((tm, i) => {
+          const totals = tm.members.map(totalOf);
+          const weakest = Math.min(...totals);
           return (
-            <div key={f.pid} className={`score-row ${f.pid === view.me ? 'me' : ''}`}>
-              <div className="score-head">
-                <span className="place">{['🥇', '🥈', '🥉'][place] ?? place + 1}</span>
-                <b style={{ color: p?.color }}>{name(f.pid)}</b>
-                <span className="total">{f.total} ⭐</span>
+            <div key={tm.team} className={`team-result team-${tm.team} ${i === 0 && !tie ? 'winner' : ''} ${me?.team === tm.team ? 'mine' : ''}`}>
+              <div className="team-result-head">
+                <span>{i === 0 && !tie ? '🥇' : tie ? '🤝' : '🥈'}</span> <TeamBadge team={tm.team} />
+                <span className="team-score">{tm.score.toFixed(1)} ⭐</span>
               </div>
-              <ul className="breakdown">
-                {f.lines.map((l, k) => {
-                  const isCard = l.source !== 'vp' && l.source !== 'items';
-                  if (!isCard && l.points === 0 && l.source === 'items') return null;
-                  return (
-                    <li key={k} className={isCard ? 'bd-card' : ''}>
-                      <span className="bd-label">
-                        {isCard && <CardView uid={l.source} size="xs" noPrint zoomable />}
-                        <span>
-                          {fmt(l.label, l.params)}
-                          {l.params?.copy && <span className="muted small"> → {t('over.copies', { card: fmt('score.card', { card: l.params.copy }) })}</span>}
-                        </span>
-                      </span>
-                      <b>{l.points}</b>
-                    </li>
-                  );
-                })}
+              <div className="team-formula muted small">
+                ({totals.join(' × ')})<sup>1/{totals.length}</sup> = {tm.score.toFixed(1)}
+              </div>
+              <ul className="team-members">
+                {tm.members.map((pid, k) => (
+                  <li key={pid}>
+                    <span style={{ color: view.players.find((p) => p.id === pid)?.color }}>{name(pid)}</span>
+                    <b>{totals[k]} ⭐</b>
+                    {totals[k] === weakest && totals.length > 1 && totals.some((x) => x !== weakest) && (
+                      <span className="muted small" title={t('over.weakestHint')}> {t('over.weakest')}</span>
+                    )}
+                  </li>
+                ))}
               </ul>
+              <div className="scores">
+                {tm.members.map((pid) => (
+                  <ScoreRow key={pid} f={view.final!.find((f) => f.pid === pid)!} collapsed />
+                ))}
+              </div>
             </div>
           );
         })}
       </div>
+      <p className="muted small center">{t('over.teamFormulaHint')}</p>
       <button className="primary" onClick={leave}>
         {t('over.backHome')}
       </button>

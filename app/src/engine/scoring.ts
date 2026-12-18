@@ -3,7 +3,7 @@
  * *current* value of each Victory card during the game.
  */
 import { defOf, itemDefOf, victoryDefOf, type Cmp, type VCond, type VictoryDef, type ItemDef } from '../cards';
-import type { FinalScore, GameState, PlayerState, ScoreLine } from './types';
+import type { FinalScore, GameState, PlayerState, ScoreLine, TeamScore } from './types';
 
 export function compare(a: number, cmp: Cmp, b: number): boolean {
   switch (cmp) {
@@ -109,4 +109,23 @@ export function scorePlayer(s: GameState, p: PlayerState): FinalScore {
 
 export function scoreAll(s: GameState): FinalScore[] {
   return s.players.map((p) => scorePlayer(s, p)).sort((a, b) => b.total - a.total);
+}
+
+/** Geometric mean of the members' totals: (A × B × …)^(1/n). Negative totals count as 0. */
+export function teamScore(totals: number[]): number {
+  if (!totals.length) return 0;
+  if (totals.some((t) => t <= 0)) return 0;
+  // via logs, so big products can't overflow
+  return Math.exp(totals.reduce((n, t) => n + Math.log(t), 0) / totals.length);
+}
+
+/** Teams mode results, best team first. Needs s.final. */
+export function teamScores(s: GameState): TeamScore[] {
+  const final = s.final ?? scoreAll(s);
+  const out: TeamScore[] = [0, 1].map((team) => {
+    const members = s.players.filter((p) => p.team === team).map((p) => p.id);
+    const totals = members.map((pid) => final.find((f) => f.pid === pid)?.total ?? 0);
+    return { team, members, score: Math.round(teamScore(totals) * 100) / 100 };
+  });
+  return out.sort((a, b) => b.score - a.score);
 }

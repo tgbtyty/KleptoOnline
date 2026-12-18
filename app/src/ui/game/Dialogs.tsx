@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { canActivate } from '../../engine/engine';
-import { victoryValue } from '../../engine/scoring';
+import { scorePlayer, teamScore, victoryValue } from '../../engine/scoring';
 import { defIdOf, defOf, itemDefOf, victoryDefOf } from '../../cards';
 import { useSession } from '../../net/session';
 import { CardView, HoverCard } from '../CardView';
-import { Modal, RES_ICON, useFmt } from '../common';
+import { Modal, RES_ICON, TeamBadge, useFmt } from '../common';
 import { asState, useMe, useView } from './hooks';
 import { Die } from './Fx';
 import { useFx } from './Fx';
@@ -83,22 +83,41 @@ export function ActivatableDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-export function VictoryDialog({ onClose }: { onClose: () => void }) {
+/** Your Victory cards — and in teams mode your teammates' too (they're visible to you). */
+export function VictoryDialog({ onClose, focus }: { onClose: () => void; focus?: string }) {
   const view = useView();
   const me = useMe();
-  const { t } = useFmt();
-  const total = me.victory.reduce((n, u) => n + (victoryValue(asState(view), me, victoryDefOf(u), u) ?? 0), 0);
+  const { t, name } = useFmt();
+  const s = asState(view);
+  const mates = view.options.mode === 'teams' ? view.players.filter((p) => p.id !== me.id && p.team === me.team) : [];
+  const people = [me, ...mates].sort((a, b) => (a.id === focus ? -1 : b.id === focus ? 1 : 0));
+  const now = people.map((p) => scorePlayer(s, p).total);
   return (
-    <Modal title={t('ui.victoryCards')} onClose={onClose} wide>
-      <p className="muted small">{t('ui.victoryHint')}</p>
-      <div className="card-grid">
-        {me.victory.map((u) => (
-          <CardView key={u} uid={u} size="md" value={victoryValue(asState(view), me, victoryDefOf(u), u)} />
-        ))}
-      </div>
-      <p>
-        {t('ui.victoryTotal')}: <b>{total} ⭐</b> + {t('res.vp')}: <b>{me.vp} ⭐</b>
-      </p>
+    <Modal title={mates.length ? t('ui.teamVictoryCards') : t('ui.victoryCards')} onClose={onClose} wide>
+      <p className="muted small">{t(mates.length ? 'ui.teamVictoryHint' : 'ui.victoryHint')}</p>
+      {mates.length > 0 && (
+        <p className="team-now">
+          <TeamBadge team={me.team!} /> {t('ui.teamNow')}: <b>{teamScore(now).toFixed(1)} ⭐</b>{' '}
+          <span className="muted small">= ({now.join(' × ')})^(1/{now.length})</span>
+        </p>
+      )}
+      {people.map((p, k) => {
+        const total = p.victory.reduce((n, u) => n + (victoryValue(s, p, victoryDefOf(u), u) ?? 0), 0);
+        return (
+          <div key={p.id} className="vc-section">
+            {mates.length > 0 && <h4 style={{ color: p.color }}>{p.id === me.id ? `${name(p.id)} (${t('lobby.you')})` : name(p.id)}</h4>}
+            <div className="card-grid">
+              {p.victory.map((u) => (
+                <CardView key={u} uid={u} size="md" value={victoryValue(s, p, victoryDefOf(u), u)} />
+              ))}
+            </div>
+            <p>
+              {t('ui.victoryTotal')}: <b>{total} ⭐</b> + {t('res.vp')}: <b>{p.vp} ⭐</b>
+              {mates.length > 0 && <> · {t('ui.totalNow')}: <b>{now[k]} ⭐</b></>}
+            </p>
+          </div>
+        );
+      })}
     </Modal>
   );
 }

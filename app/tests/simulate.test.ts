@@ -3,10 +3,14 @@ import { createGame, applyAction, applyHostAction, roundComplete } from '../src/
 import { botAction } from '../src/engine/bots';
 import { Rng } from '../src/engine/rng';
 import { validateCards, buildMainDeck, buildVictoryDeck } from '../src/cards';
-import type { GameState } from '../src/engine/types';
+import type { BotLevel, GameState } from '../src/engine/types';
 
-export function playBotGame(seed: number, n: number): GameState {
-  let s = createGame(Array.from({ length: n }, (_, i) => ({ id: `b${i}`, name: `Bot ${i}`, isBot: true })), seed);
+export function playBotGame(seed: number, n: number, levels: BotLevel[] = [], teams = false): GameState {
+  let s = createGame(
+    Array.from({ length: n }, (_, i) => ({ id: `b${i}`, name: `Bot ${i}`, isBot: true, botLevel: levels[i % (levels.length || 1)], team: teams ? i % 2 : undefined })),
+    seed,
+    teams ? { mode: 'teams' } : {},
+  );
   const rng = new Rng(seed ^ 0x5bd1e995);
   for (let step = 0; step < 50000; step++) {
     if (s.phase === 'gameOver') return s;
@@ -52,4 +56,25 @@ describe('bot simulations', () => {
       }
     });
   }
+});
+
+describe('bot levels', () => {
+  const check = (s: GameState, n: number) => {
+    expect(s.phase).toBe('gameOver');
+    expect(s.players.reduce((k, p) => k + p.items.length, s.deck.length + s.discard.length)).toBe(166);
+    expect(s.victoryDeck.length + s.victoryDiscard.length + s.players.reduce((k, p) => k + p.victory.length, 0)).toBe(53);
+    expect(s.final!.length).toBe(n);
+  };
+  it('Regular and Challenge bots finish classic games (mixed with Beginners)', () => {
+    for (let seed = 1; seed <= 3; seed++) check(playBotGame(seed * 101, 4, ['challenge', 'regular', 'beginner', 'challenge']), 4);
+    check(playBotGame(77, 2, ['challenge', 'regular']), 2);
+  });
+  it('bots of every level finish teams games, 2v2 and 3v3', () => {
+    for (let seed = 1; seed <= 2; seed++) {
+      const s = playBotGame(seed * 313, 4, ['challenge', 'beginner', 'regular', 'challenge'], true);
+      check(s, 4);
+      expect(s.teamFinal!.map((t) => t.members.length)).toEqual([2, 2]);
+    }
+    check(playBotGame(999, 6, ['challenge', 'regular', 'beginner'], true), 6);
+  });
 });

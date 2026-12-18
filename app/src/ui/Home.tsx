@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useT } from '../i18n';
 import { useSession } from '../net/session';
 import { LangSwitch, Modal } from './common';
+import { BOT_LEVELS, type BotLevel, type GameMode } from '../engine/types';
 import { CardBrowser } from './CardBrowser';
 
 export function Home() {
@@ -14,6 +15,9 @@ export function Home() {
   const [password, setPassword] = useState('');
   const [joinPw, setJoinPw] = useState<{ code: string; pw: string } | null>(null);
   const [soloBots, setSoloBots] = useState(3);
+  const [soloLevel, setSoloLevel] = useState<BotLevel>('regular');
+  const [soloMode, setSoloMode] = useState<GameMode>('classic');
+  const [mode, setMode] = useState<GameMode>('classic');
   const [browsing, setBrowsing] = useState(false);
 
   useEffect(() => {
@@ -55,7 +59,7 @@ export function Home() {
                 <div>
                   <b>{r.name}</b> <span className="muted">({r.hostName})</span>
                   <div className="small muted">
-                    {r.code} · {r.players}/{r.maxPlayers} {r.hasPassword && '🔒'} {r.started && `· ${t('home.inProgress')}`}
+                    {r.code} · {r.players}/{r.maxPlayers} {r.hasPassword && '🔒'} {r.mode === 'teams' && `· ${t('mode.teams')}`} {r.started && `· ${t('home.inProgress')}`}
                   </div>
                 </div>
                 <button disabled={needName || r.started || r.players >= r.maxPlayers} onClick={() => join(r.code, r.hasPassword)}>
@@ -84,12 +88,29 @@ export function Home() {
             <label>
               {t('home.bots')}{' '}
               <select value={soloBots} onChange={(e) => setSoloBots(Number(e.target.value))}>
-                {[1, 2, 3, 4, 5].map((n) => (
+                {[1, 2, 3, 4, 5, 6, 7].map((n) => (
                   <option key={n}>{n}</option>
                 ))}
               </select>
             </label>
-            <button disabled={needName} onClick={() => s.startOffline(soloBots)}>
+            <label>
+              {t('lobby.botLevel')}{' '}
+              <select value={soloLevel} onChange={(e) => setSoloLevel(e.target.value as BotLevel)}>
+                {BOT_LEVELS.map((l) => (
+                  <option key={l} value={l}>
+                    {t(`bot.${l}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t('mode.label')}{' '}
+              <select value={soloMode} onChange={(e) => setSoloMode(e.target.value as GameMode)}>
+                <option value="classic">{t('mode.classic')}</option>
+                <option value="teams">{t('mode.teams')}</option>
+              </select>
+            </label>
+            <button disabled={needName} onClick={() => s.startOffline(soloBots, soloLevel, soloMode)}>
               {t('home.playSolo')}
             </button>
           </div>
@@ -103,6 +124,14 @@ export function Home() {
           <label className="field">
             <span>{t('home.roomName')}</span>
             <input value={roomName} maxLength={30} onChange={(e) => setRoomName(e.target.value)} placeholder={t('home.roomNamePlaceholder', { name: s.name })} />
+          </label>
+          <label className="field">
+            <span>{t('mode.label')}</span>
+            <select value={mode} onChange={(e) => setMode(e.target.value as GameMode)}>
+              <option value="classic">{t('mode.classic')}</option>
+              <option value="teams">{t('mode.teams')}</option>
+            </select>
+            <span className="muted small">{t(mode === 'teams' ? 'mode.teamsHint' : 'mode.classicHint')}</span>
           </label>
           <label className="field">
             <span>{t('home.maxPlayers')}</span>
@@ -119,7 +148,7 @@ export function Home() {
           <button
             className="primary"
             onClick={() => {
-              s.createRoom(roomName.trim() || t('home.roomNamePlaceholder', { name: s.name }), maxPlayers, password);
+              s.createRoom(roomName.trim() || t('home.roomNamePlaceholder', { name: s.name }), maxPlayers, password, mode);
               setCreating(false);
             }}
           >

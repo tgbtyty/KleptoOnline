@@ -4,11 +4,11 @@
  * bots and round timing, broadcasts per-player views, and saves the game to
  * localStorage so a page reload can resume it.
  */
-import { applyAction, applyHostAction, createGame, roundComplete } from '../engine/engine';
+import { applyAction, applyHostAction, createGame, roundComplete, teamsProblem } from '../engine/engine';
 import { botAction } from '../engine/bots';
 import { randomSeed } from '../engine/rng';
 import { viewFor, type GameView } from '../engine/view';
-import type { Action, GameState } from '../engine/types';
+import type { Action, BotLevel, GameMode, GameState } from '../engine/types';
 import type { Connection } from './connection';
 import type { HostMsg, Lobby, PeerMsg } from './messages';
 import type { RoomInfo, ServerMsg } from './protocol';
@@ -20,7 +20,7 @@ export interface HostCallbacks {
   onLobby(l: Lobby): void;
   onView(v: GameView | null): void;
   onError(key: string): void;
-  onChat(from: string, text: string, at: number): void;
+  onChat(from: string, text: string, at: number, team?: boolean): void;
 }
 
 interface Saved {
@@ -50,7 +50,7 @@ export class HostController {
   private botCounter = 1;
   private off: () => void;
 
-  constructor(private conn: Connection, private cb: HostCallbacks, room: RoomInfo, myName: string, saved?: Saved | null) {
+  constructor(private conn: Connection, private cb: HostCallbacks, room: RoomInfo, myName: string, saved?: Saved | null, mode: GameMode = 'classic') {
     if (saved) {
       this.lobby = { ...saved.lobby, code: room.code };
       this.state = saved.state;
@@ -66,8 +66,9 @@ export class HostController {
         maxPlayers: room.maxPlayers,
         seats: [{ id: this.myId, name: myName, isBot: false, connected: true }],
         started: false,
-        options: {},
+        options: { mode: room.mode ?? mode },
       };
+      if (this.teams) this.lobby.seats[0].team = 0;
     }
     this.off = conn.on((m) => this.onServer(m));
     this.changed();
@@ -86,10 +87,39 @@ export class HostController {
 
   /* ───────── lobby management (host UI) ───────── */
 
-  addBot() {
+  get teams(): boolean {
+    return this.lobby.options.mode === 'teams';
+  }
+
+  /** The team with fewer players (Team A on a tie). */
+  private smallerTeam(): number {
+    const a = this.lobby.seats.filter((s) => s.team === 0).length;
+    const b = this.lobby.seats.filter((s) => s.team === 1).length;
+    return b < a ? 1 : 0;
+  }
+
+  addBot(level: BotLevel = 'regular', team?: number) {
     if (this.lobby.started || this.lobby.seats.length >= this.lobby.maxPlayers) return;
     const n = this.botCounter++;
-    this.lobby.seats.push({ id: `bot-${n}`, name: `Bot ${n}`, isBot: true, connected: true });
+    this.lobby.seats.push({
+      id: `bot-${n}`, name: `Bot ${n}`, isBot: true, connected: true, botLevel: level,
+      ...(this.teams ? { team: team ?? this.smallerTeam() } : {}),
+    });
+    this.changed();
+  }
+
+  setBotLevel(id: string, level: BotLevel) {
+    const seat = this.lobby.seats.find((s) => s.id === id);
+    if (this.lobby.started || !seat?.isBot) return;
+    seat.botLevel = level;
+    this.changed();
+  }
+
+  /** Move a seat to a team (teams mode, before the game starts). */
+  setTeam(id: string, team: number) {
+    const seat = this.lobby.seats.find((s) => s.id === id);
+    if (this.lobby.started || !this.teams || !seat || (team !== 0 && team !== 1)) return;
+    seat.team = team;
     this.changed();
   }
 
@@ -104,15 +134,25 @@ export class HostController {
 
   setOptions(o: Lobby['options']) {
     if (this.lobby.started) return;
+    const modeChanged = o.mode !== undefined && o.mode !== this.lobby.options.mode;
     this.lobby.options = { ...this.lobby.options, ...o };
+    if (modeChanged) {
+      // switching to teams: deal everyone onto the two teams alternately
+      this.lobby.seats.forEach((s, i) => (this.teams ? (s.team = i % 2) : delete s.team));
+      this.conn.send({ t: 'updateRoom', info: { mode: this.lobby.options.mode } });
+    }
     this.changed();
   }
 
   start() {
     if (this.lobby.started) return;
     if (this.lobby.seats.length < 2) return this.cb.onError('err.needTwoPlayers');
+    if (this.teams) {
+      const problem = teamsProblem(this.lobby.seats.map((s) => s.team));
+      if (problem) return this.cb.onError(problem);
+    }
     this.state = createGame(
-      this.lobby.seats.map((s) => ({ id: s.id, name: s.name, isBot: s.isBot })),
+      this.lobby.seats.map((s) => ({ id: s.id, name: s.name, isBot: s.isBot, team: s.team, botLevel: s.isBot ? s.botLevel ?? 'beginner' : undefined })),
       randomSeed(),
       this.lobby.options,
     );
@@ -164,7 +204,7 @@ export class HostController {
           seat.connected = true;
           this.setConnected(seat.id, true);
         } else if (!this.lobby.started && this.lobby.seats.length < this.lobby.maxPlayers) {
-          this.lobby.seats.push({ id: m.peerId, name: m.name || 'Kitty', isBot: false, connected: true });
+          this.lobby.seats.push({ id: m.peerId, name: m.name || 'Kitty', isBot: false, connected: true, ...(this.teams ? { team: this.smallerTeam() } : {}) });
         } else {
           this.conn.send({ t: 'kick', peerId: m.peerId });
           return;
@@ -206,14 +246,30 @@ export class HostController {
       case 'chat': {
         const text = String(msg.text ?? '').slice(0, 300);
         if (!text.trim()) return;
-        this.chat(pid, text);
+        this.chat(pid, text, !!msg.team);
         return;
       }
+      case 'setTeam':
+        this.setTeam(pid, Number(msg.team));
+        return;
     }
   }
 
-  chat(from: string, text: string) {
+  /** Team of a player in the running game (or the lobby). */
+  teamOf(pid: string): number | undefined {
+    return this.state?.players.find((p) => p.id === pid)?.team ?? this.lobby.seats.find((s) => s.id === pid)?.team;
+  }
+
+  chat(from: string, text: string, team = false) {
     const at = Date.now();
+    const t = this.teamOf(from);
+    if (team && this.teams && t !== undefined) {
+      // team chat: only teammates see it
+      const msg: HostMsg = { t: 'chat', from, text, at, team: true };
+      if (this.teamOf(this.myId) === t) this.cb.onChat(from, text, at, true);
+      for (const s of this.lobby.seats) if (!s.isBot && s.id !== this.myId && s.team === t) this.sendTo(s.id, msg);
+      return;
+    }
     this.cb.onChat(from, text, at);
     this.conn.send({ t: 'broadcast', data: { t: 'chat', from, text, at } satisfies HostMsg });
   }
