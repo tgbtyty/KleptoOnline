@@ -33,7 +33,7 @@ export const VICTORY_CARDS: VictoryDef[] = [
   v('failist', 'p02_c7', { type: 'rank', stats: ['fish', 'bravery', 'wisdom'], mode: 'lowest', require: 'any', vp: 25 }),
   v('true_minimalist', 'p02_c8', { type: 'noItems', vp: 50 }),
   v('zen_garden', 'p02_c9', { type: 'perTag', tag: 'Calm', vp: 3 }),
-  v('collector', 'p03_c1', { type: 'uniqueTags', per: 3, vp: 2 }),
+  v('collector', 'p03_c1', { type: 'uniqueTags', per: 5, vp: 3 }),
   v('clone', 'p03_c2', { type: 'clone' }, { uncopyable: true }),
   v('parasite', 'p03_c3', { type: 'parasite' }, { uncopyable: true }),
   v('champion_of_the_wild_west', 'p03_c4', { type: 'perTag', tag: 'Western', vp: 7 }),
